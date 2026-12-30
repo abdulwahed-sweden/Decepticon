@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed permanently disabling the built-in external usage telemetry transports in downstream runtimes while retaining local audit records ([PR #6](https://github.com/abdulwahed-sweden/Decepticon/pull/6)).
+
 - Proposed a shorter documentation index and consolidated contributor guidance with downstream-specific reporting and review information ([PR #4](https://github.com/abdulwahed-sweden/Decepticon/pull/4)).
 
 - Proposed retiring duplicate inherited README content while preserving translation paths and upstream attribution ([PR #3](https://github.com/abdulwahed-sweden/Decepticon/pull/3)).
