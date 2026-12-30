@@ -41,8 +41,7 @@ def capture_declared_model_assignments() -> tuple[str, dict[str, list[str]]]:
         raise ProvenanceCaptureError("invalid model provenance configuration") from exc
     if len(set(methods)) != len(methods):
         raise ProvenanceCaptureError("DECEPTICON_AUTH_PRIORITY contains duplicates")
-    stack_name = os.environ.get("DECEPTICON_STACK_NAME", "").strip()
-    container = f"decepticon-{stack_name}-langgraph" if stack_name else "decepticon-langgraph"
+    container = stack_container("langgraph")
     try:
         completed = subprocess.run(
             ["docker", "exec", container, "decepticon-quantum-server", "provenance"],
@@ -253,3 +252,12 @@ def capture_run_provenance(
         python_version=platform_module.python_version(),
         platform=f"{sys.platform}-{platform_module.machine()}",
     )
+
+
+def stack_container(service: str) -> str:
+    """Container name the launcher gives *service*: ``<project>-<service>``."""
+    project = os.environ.get("DECEPTICON_COMPOSE_PROJECT", "").strip()
+    if not project:
+        stack = os.environ.get("DECEPTICON_STACK_NAME", "").strip()
+        project = f"hirbaa-{stack}" if stack else "hirbaa"
+    return f"{project}-{service}"

@@ -300,6 +300,11 @@ func runStartMode(cmd *cobra.Command, args []string, existingEngagement string, 
 			}
 		}
 	}
+	// Move data volumes from the inherited Compose project before anything
+	// below brings services up under the current project.
+	if err := migrateComposeProjectFn(); err != nil {
+		return err
+	}
 	// BHCE secrets must be filled BEFORE legacy migration: migration brings
 	// the databases up via Compose, and Compose interpolates the whole
 	// model — the now-required BHCE variables would abort it on installs

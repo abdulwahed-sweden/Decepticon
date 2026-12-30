@@ -142,7 +142,7 @@ const ComposeProjectEnv = "DECEPTICON_COMPOSE_PROJECT"
 //     DECEPTICON_COMPOSE_PROJECT=decepticon-vendor-dev so ops_start("ad")
 //     adds bhce to the running vendor-dev stack rather than spinning
 //     up its own decepticon-* containers).
-//  2. Stack-name fallback — "decepticon[-${DECEPTICON_STACK_NAME}]".
+//  2. Stack-name fallback — "hirbaa[-${DECEPTICON_STACK_NAME}]".
 //     Stable, deterministic, never hardcoded into the binary.
 //
 // The point of having a single helper called from both sides is that
@@ -161,10 +161,20 @@ func ComposeProjectNameFor(stack string) string {
 	if v := strings.TrimSpace(os.Getenv(ComposeProjectEnv)); v != "" {
 		return v
 	}
-	if stack = strings.TrimSpace(stack); stack == "" {
-		return "decepticon"
+	return stackProject("hirbaa", stack)
+}
+
+// InheritedProjectName is the Compose project that installations used before
+// the Hirbaa rename, "decepticon[-<stack>]". It is read only to migrate data.
+func InheritedProjectName() string {
+	return stackProject("decepticon", StackName())
+}
+
+func stackProject(base, stack string) string {
+	if stack = strings.TrimSpace(stack); stack != "" {
+		return base + "-" + stack
 	}
-	return "decepticon-" + stack
+	return base
 }
 
 // ComposeCommandEnv returns the environment every docker compose call

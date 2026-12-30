@@ -78,12 +78,12 @@ func TestComposeProjectName_EnvOverrideWins(t *testing.T) {
 func TestComposeProjectName_FallsBackToStackName(t *testing.T) {
 	t.Setenv(ComposeProjectEnv, "")
 	t.Setenv("DECEPTICON_STACK_NAME", "stack2")
-	if got := ComposeProjectName(); got != "decepticon-stack2" {
-		t.Errorf("ComposeProjectName = %q; want fallback %q", got, "decepticon-stack2")
+	if got := ComposeProjectName(); got != "hirbaa-stack2" {
+		t.Errorf("ComposeProjectName = %q; want fallback %q", got, "hirbaa-stack2")
 	}
 	t.Setenv("DECEPTICON_STACK_NAME", "")
-	if got := ComposeProjectName(); got != "decepticon" {
-		t.Errorf("ComposeProjectName = %q; want fallback %q", got, "decepticon")
+	if got := ComposeProjectName(); got != "hirbaa" {
+		t.Errorf("ComposeProjectName = %q; want fallback %q", got, "hirbaa")
 	}
 }
 
@@ -171,5 +171,17 @@ func TestStackName_SanitizesEnv(t *testing.T) {
 		if got != c.want {
 			t.Errorf("StackName(%q) = %q; want %q", c.in, got, c.want)
 		}
+	}
+}
+
+func TestInheritedProjectNameKeepsTheDecepticonPrefix(t *testing.T) {
+	t.Setenv(ComposeProjectEnv, "explicit")
+	t.Setenv("DECEPTICON_STACK_NAME", "")
+	if got := InheritedProjectName(); got != "decepticon" {
+		t.Errorf("InheritedProjectName = %q, want decepticon", got)
+	}
+	t.Setenv("DECEPTICON_STACK_NAME", "stack2")
+	if got := InheritedProjectName(); got != "decepticon-stack2" {
+		t.Errorf("InheritedProjectName = %q, want decepticon-stack2", got)
 	}
 }

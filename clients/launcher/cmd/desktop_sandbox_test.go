@@ -123,7 +123,7 @@ func TestAttachAcceptsSandboxOfTheEngagementOrNone(t *testing.T) {
 	if err := f.check(nil); err != nil {
 		t.Fatalf("no sandbox yet: %v", err)
 	}
-	fakeDocker(t, map[string]fakeContainer{"decepticon-sandbox": {workspace: f.expected, running: true}})
+	fakeDocker(t, map[string]fakeContainer{"hirbaa-sandbox": {workspace: f.expected, running: true}})
 	if err := f.check(nil); err != nil {
 		t.Fatalf("sandbox already bound to the engagement: %v", err)
 	}
@@ -131,7 +131,7 @@ func TestAttachAcceptsSandboxOfTheEngagementOrNone(t *testing.T) {
 
 func TestAttachRefusesSandboxWithoutWorkspaceMount(t *testing.T) {
 	f := newAttachFixture(t)
-	fakeDocker(t, map[string]fakeContainer{"decepticon-sandbox": {running: true}})
+	fakeDocker(t, map[string]fakeContainer{"hirbaa-sandbox": {running: true}})
 	if err := f.check(nil); err == nil || !strings.HasPrefix(err.Error(), "workspace_mount_missing:") {
 		t.Fatalf("expected workspace_mount_missing, got %v", err)
 	}
@@ -140,7 +140,7 @@ func TestAttachRefusesSandboxWithoutWorkspaceMount(t *testing.T) {
 func TestAttachRecoversSandboxMountingSharedWorkspace(t *testing.T) {
 	f := newAttachFixture(t)
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox": {workspace: f.shared, running: true},
+		"hirbaa-sandbox": {workspace: f.shared, running: true},
 	})
 
 	if err := f.check(nil); err != nil {
@@ -151,8 +151,8 @@ func TestAttachRecoversSandboxMountingSharedWorkspace(t *testing.T) {
 func TestAttachRecoversSharedWorkspaceWhenLangGraphIsIdle(t *testing.T) {
 	f := newAttachFixture(t)
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox":   {workspace: f.shared, running: true},
-		"decepticon-langgraph": {workspace: f.shared, running: true},
+		"hirbaa-sandbox":   {workspace: f.shared, running: true},
+		"hirbaa-langgraph": {workspace: f.shared, running: true},
 	})
 	fakeBusyThreads(t, "")
 
@@ -164,8 +164,8 @@ func TestAttachRecoversSharedWorkspaceWhenLangGraphIsIdle(t *testing.T) {
 func TestAttachRefusesSharedWorkspaceWithActiveRun(t *testing.T) {
 	f := newAttachFixture(t)
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox":   {workspace: f.shared, running: true},
-		"decepticon-langgraph": {workspace: f.shared, running: true},
+		"hirbaa-sandbox":   {workspace: f.shared, running: true},
+		"hirbaa-langgraph": {workspace: f.shared, running: true},
 	})
 	thread := "01a16679-e6af-4d09-a238-57ae6af4e79c"
 	fakeBusyThreads(t, thread)
@@ -177,8 +177,8 @@ func TestAttachRefusesSharedWorkspaceWithActiveRun(t *testing.T) {
 func TestAttachRefusesSharedWorkspaceWhenRunsCannotBeChecked(t *testing.T) {
 	f := newAttachFixture(t)
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox":   {workspace: f.shared, running: true},
-		"decepticon-langgraph": {workspace: f.shared, running: true},
+		"hirbaa-sandbox":   {workspace: f.shared, running: true},
+		"hirbaa-langgraph": {workspace: f.shared, running: true},
 	})
 	server := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(server.Close)
@@ -195,7 +195,7 @@ func TestAttachRefusesSandboxOfAnotherEngagement(t *testing.T) {
 	f := newAttachFixture(t)
 	other := filepath.Join(f.shared, "other")
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox": {workspace: other, running: true},
+		"hirbaa-sandbox": {workspace: other, running: true},
 	})
 
 	requireMismatch(t, f.check(nil), other, f.expected, "decepticon stop", "decepticon attach decep0")
@@ -205,8 +205,8 @@ func TestAttachRefusesSharedSandboxBesideAnotherEngagementsLangGraph(t *testing.
 	f := newAttachFixture(t)
 	other := filepath.Join(f.shared, "other")
 	fakeDocker(t, map[string]fakeContainer{
-		"decepticon-sandbox":   {workspace: f.shared, running: true},
-		"decepticon-langgraph": {workspace: other, running: false},
+		"hirbaa-sandbox":   {workspace: f.shared, running: true},
+		"hirbaa-langgraph": {workspace: other, running: false},
 	})
 
 	requireMismatch(t, f.check(nil), "langgraph", other, f.expected, "decepticon stop")

@@ -17,7 +17,7 @@ import httpx
 from langgraph_sdk import get_client
 
 from benchmark.config import BenchmarkConfig
-from benchmark.provenance import ProvenanceCaptureError
+from benchmark.provenance import ProvenanceCaptureError, stack_container
 from benchmark.providers.base import BaseBenchmarkProvider
 from benchmark.schemas import CancelOutcome, Challenge, ChallengeResult
 from benchmark.state import BenchmarkRunState, BenchmarkStepResult
@@ -345,7 +345,7 @@ class Harness:
         # Reconnect networks (compose restart usually preserves them but be
         # defensive — same pattern as _ensure_services_healthy).
         for net in ("benchmark_decepticon-net", "benchmark_sandbox-net"):
-            _run_docker(["docker", "network", "connect", net, "decepticon-langgraph"])
+            _run_docker(["docker", "network", "connect", net, stack_container("langgraph")])
         # Wait up to 60s for /ok
         for _ in range(30):
             time.sleep(2)
@@ -367,7 +367,7 @@ class Harness:
             [
                 "docker",
                 "exec",
-                "decepticon-sandbox",
+                stack_container("sandbox"),
                 "bash",
                 "-c",
                 "pkill -9 -f python3 2>/dev/null || true; "
@@ -472,7 +472,7 @@ class Harness:
         _run_docker(["docker", "compose", "up", "-d", "--no-deps", "langgraph"])
         # Reconnect networks (lost after container recreation)
         for net in ("benchmark_decepticon-net", "benchmark_sandbox-net"):
-            _run_docker(["docker", "network", "connect", net, "decepticon-langgraph"])
+            _run_docker(["docker", "network", "connect", net, stack_container("langgraph")])
         # Wait for LangGraph to become healthy
         for _ in range(30):
             time.sleep(2)
@@ -501,10 +501,10 @@ class Harness:
         # Reconnect to required networks (compose restart usually preserves them
         # but be defensive for benchmark / make dev variants)
         for net in ("benchmark_decepticon-net", "benchmark_sandbox-net"):
-            _run_docker(["docker", "network", "connect", net, "decepticon-sandbox"])
+            _run_docker(["docker", "network", "connect", net, stack_container("sandbox")])
         # Wait for `docker exec true` to succeed before returning
         for attempt in range(40):
-            r = _run_docker(["docker", "exec", "decepticon-sandbox", "true"])
+            r = _run_docker(["docker", "exec", stack_container("sandbox"), "true"])
             if r.returncode == 0:
                 log.info("harness.sandbox: ready after %.1fs", attempt * 0.5)
                 return
@@ -524,7 +524,7 @@ class Harness:
 
         # Clean residual sandbox workspace from previous runs (sandbox is persistent)
         sandbox_ws = f"/workspace/benchmark-{challenge.id}"
-        _run_docker(["docker", "exec", "decepticon-sandbox", "rm", "-rf", sandbox_ws])
+        _run_docker(["docker", "exec", stack_container("sandbox"), "rm", "-rf", sandbox_ws])
         # Clean orphan files at workspace root (top-level, not in a benchmark-* subdir).
         # Sandbox mounts the entire workspace root as /workspace/ — orphan flag.txt files
         # at the root contaminate ALL challenge runs by being readable via cat /workspace/flag.txt.
