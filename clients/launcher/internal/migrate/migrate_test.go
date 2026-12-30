@@ -89,67 +89,63 @@ func TestRun_InteractiveRunsOnceThenAcked(t *testing.T) {
 	}
 }
 
-func TestTelemetryReconsent_Yes(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	defer swapConfirm(true)()
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "off"}, true)
-	if _, err := applyTelemetryReconsent(c); err != nil {
-		t.Fatalf("applyTelemetryReconsent: %v", err)
-	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "basic")
-	if c.Env["DECEPTICON_TELEMETRY"] != "basic" {
-		t.Errorf("in-memory env not updated: %q", c.Env["DECEPTICON_TELEMETRY"])
+func TestDisableExternalUsageTelemetry(t *testing.T) {
+	for _, mode := range []string{"", "basic", "research", "off", "unknown"} {
+		t.Run(mode, func(t *testing.T) {
+			c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": mode}, true)
+			if err := config.SetEnvKeys(c.EnvPath, map[string]string{
+				"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid/synthetic",
+				"DO_NOT_TRACK": "1",
+				"BENCHMARK_MODE": "true",
+				"UNRELATED_SETTING": "preserve",
+			}); err != nil {
+				t.Fatal(err)
+			}
+			env, err := config.LoadEnv(c.EnvPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.Env = env
+			if _, err := applyDisableExternalUsageTelemetry(c); err != nil {
+				t.Fatal(err)
+			}
+			assertUsageTelemetryOff(t, c.EnvPath)
+			if c.Env["DECEPTICON_TELEMETRY"] != "off" || c.Env["DECEPTICON_TELEMETRY_ENDPOINT"] != "" {
+				t.Fatal("in-memory usage telemetry settings were not cleared")
+			}
+			for key, want := range map[string]string{"DO_NOT_TRACK": "1", "BENCHMARK_MODE": "true", "UNRELATED_SETTING": "preserve"} {
+				assertEnvKey(t, c.EnvPath, key, want)
+			}
+			if note, err := applyDisableExternalUsageTelemetry(c); err != nil || note != "" {
+				t.Fatalf("repeat migration = (%q, %v), want no-op", note, err)
+			}
+		})
 	}
 }
 
-func TestTelemetryReconsent_No(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	defer swapConfirm(false)()
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "off"}, true)
-	if _, err := applyTelemetryReconsent(c); err != nil {
-		t.Fatalf("applyTelemetryReconsent: %v", err)
-	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "off")
-}
-
-func TestTelemetryReconsent_HardOptOutDoNotTrack(t *testing.T) {
-	// DO_NOT_TRACK must skip the prompt entirely and leave the value alone.
-	called := false
-	restore := confirm
-	confirm = func(_, _, _, _ string, _ bool) bool { called = true; return true }
-	defer func() { confirm = restore }()
-
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "off", "DO_NOT_TRACK": "1"}, true)
-	if _, err := applyTelemetryReconsent(c); err != nil {
-		t.Fatalf("applyTelemetryReconsent: %v", err)
-	}
-	if called {
-		t.Error("prompt shown despite DO_NOT_TRACK")
-	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "off")
-}
-
-func TestTelemetryReconsent_HardOptOutMarker(t *testing.T) {
-	called := false
-	restore := confirm
-	confirm = func(_, _, _, _ string, _ bool) bool { called = true; return true }
-	defer func() { confirm = restore }()
-
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "off"}, true)
-	markerDir := filepath.Join(c.Home, "telemetry")
-	if err := os.MkdirAll(markerDir, 0o755); err != nil {
+func TestDisableExternalUsageTelemetryAddsMissingKeys(t *testing.T) {
+	c := newTestCtx(t, map[string]string{}, false)
+	if _, err := applyDisableExternalUsageTelemetry(c); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(markerDir, "opt_out"), []byte("opted out\n"), 0o600); err != nil {
+	assertUsageTelemetryOff(t, c.EnvPath)
+	assertEnvKey(t, c.EnvPath, "FOO", "bar")
+}
+
+func TestDisableExternalUsageTelemetryWriteFailureKeepsMemoryOff(t *testing.T) {
+	c := newTestCtx(t, map[string]string{
+		"DECEPTICON_TELEMETRY":          "basic",
+		"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid",
+	}, false)
+	if err := os.Remove(c.EnvPath); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := applyTelemetryReconsent(c); err != nil {
-		t.Fatalf("applyTelemetryReconsent: %v", err)
+	if _, err := applyDisableExternalUsageTelemetry(c); err == nil {
+		t.Fatal("expected a write error")
 	}
-	if called {
-		t.Error("prompt shown despite opt-out marker")
+	if c.Env["DECEPTICON_TELEMETRY"] != "off" || c.Env["DECEPTICON_TELEMETRY_ENDPOINT"] != "" {
+		t.Fatal("failed write left usage telemetry enabled in memory")
 	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "off")
 }
 
 func TestEnvBackfillStepReflectsIntoEnv(t *testing.T) {
@@ -159,171 +155,73 @@ func TestEnvBackfillStepReflectsIntoEnv(t *testing.T) {
 	}
 	// The endpoint (a template default missing from the seed) should now be
 	// both on disk and reflected into the in-memory env map.
-	if c.Env["DECEPTICON_TELEMETRY_ENDPOINT"] == "" {
+	if endpoint, ok := c.Env["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
 		t.Error("backfilled key not reflected into in-memory env")
 	}
 }
 
-var basicDisclosure = []string{
-	"Basic telemetry includes the objectives and messages you write.",
-	"Masking is best-effort: recognized identifiers become placeholders, " +
-		"a step that still looks like an identifier is dropped, and other " +
-		"names or details in free text can remain.",
-}
-
-func normalizeSpace(s string) string { return strings.Join(strings.Fields(s), " ") }
-
-func TestTelemetryReconsent_DisclosesBasicContent(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	var shown string
-	restore := confirm
-	confirm = func(title, desc, _, _ string, _ bool) bool { shown = title + "\n" + desc; return false }
-	defer func() { confirm = restore }()
-
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "off"}, true)
-	if _, err := applyTelemetryReconsent(c); err != nil {
-		t.Fatalf("applyTelemetryReconsent: %v", err)
-	}
-	doc, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "TELEMETRY.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range basicDisclosure {
-		if !strings.Contains(normalizeSpace(shown), want) {
-			t.Errorf("consent prompt missing %q:\n%s", want, shown)
-		}
-		if !strings.Contains(normalizeSpace(string(doc)), want) {
-			t.Errorf("TELEMETRY.md missing %q", want)
-		}
-	}
-	if strings.Contains(strings.ToLower(shown), "raw prompts") {
-		t.Errorf("consent prompt still claims raw prompts are never sent:\n%s", shown)
-	}
-	docText := normalizeSpace(string(doc))
-	for _, want := range []string{
-		"A start without a terminal sets `off` until you can answer.",
-		"Setting `DECEPTICON_TELEMETRY=basic` again before that answer does not count as consent.",
-	} {
-		if !strings.Contains(docText, want) {
-			t.Errorf("TELEMETRY.md missing %q", want)
+func TestRunAll_DisablesLegacyUsageTelemetryOnEveryStart(t *testing.T) {
+	for _, tty := range []bool{false, true} {
+		for _, mode := range []string{"off", "basic", "research"} {
+			home := t.TempDir()
+			envPath := filepath.Join(home, ".env")
+			t.Setenv("DECEPTICON_HOME", home)
+			t.Setenv("DECEPTICON_PYTHON_CHECKPOINT_SOURCE", filepath.Join(home, "missing-python-store"))
+			if err := os.WriteFile(envPath, []byte("DECEPTICON_TELEMETRY="+mode+"\nDECEPTICON_TELEMETRY_ENDPOINT=https://telemetry.invalid\nUNRELATED_SETTING=preserve\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			// Previous consent acknowledgements cannot stop the privacy policy.
+			acks, err := json.Marshal(map[string]string{TelemetryPolicyID: "acked", "telemetry-policy-2026-06": "acked"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(home, ackFileName), acks, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			runWithTTY(t, envPath, tty)
+			assertUsageTelemetryOff(t, envPath)
+			// A later edit must not re-enable sharing on the next launch.
+			if err := config.SetEnvKeys(envPath, map[string]string{
+				"DECEPTICON_TELEMETRY": "basic",
+				"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid",
+			}); err != nil {
+				t.Fatal(err)
+			}
+			runWithTTY(t, envPath, tty)
+			assertUsageTelemetryOff(t, envPath)
+			assertEnvKey(t, envPath, "UNRELATED_SETTING", "preserve")
+			if !ackRecorded(t, home, TelemetryPolicyID) {
+				t.Fatal("historical acknowledgement was not preserved")
+			}
 		}
 	}
-	if strings.Contains(docText, "sets `off` once") {
-		t.Error("TELEMETRY.md still says a start without a terminal sets off once")
-	}
 }
 
-func TestRunAll_ExistingUserUpgrade(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	home := t.TempDir()
-	t.Setenv("DECEPTICON_HOME", home)
-	t.Setenv("DECEPTICON_PYTHON_CHECKPOINT_SOURCE", filepath.Join(home, "missing-python-store"))
-	envPath := filepath.Join(home, ".env")
-	// A pre-#706 .env: telemetry off, NO endpoint key at all.
-	if err := os.WriteFile(envPath, []byte("DECEPTICON_TELEMETRY=off\nANTHROPIC_API_KEY=sk-real\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	defer swapConfirm(true)()
-	restoreTTY := isInteractive
-	isInteractive = func() bool { return true }
-	defer func() { isInteractive = restoreTTY }()
-
-	env, err := config.LoadEnv(envPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	RunAll(env)
-
-	got, err := config.LoadEnv(envPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got["DECEPTICON_TELEMETRY_ENDPOINT"] == "" {
-		t.Error("endpoint not backfilled for existing user")
-	}
-	if got["DECEPTICON_TELEMETRY"] != "basic" {
-		t.Errorf("DECEPTICON_TELEMETRY = %q, want basic after consent", got["DECEPTICON_TELEMETRY"])
-	}
-	if got["ANTHROPIC_API_KEY"] != "sk-real" {
-		t.Errorf("real key not preserved: %q", got["ANTHROPIC_API_KEY"])
-	}
-
-	// Second start: consent must NOT be asked again.
-	asked := false
-	confirm = func(_, _, _, _ string, _ bool) bool { asked = true; return true }
-	env2, _ := config.LoadEnv(envPath)
-	RunAll(env2)
-	if asked {
-		t.Error("re-consent prompt fired a second time (ack not honored)")
-	}
-}
-
-func TestTelemetryPolicyChange_HoldsBasicWithoutTTY(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": "basic"}, false)
-	if _, err := holdTelemetryUntilReconsent(c); err != nil {
-		t.Fatal(err)
-	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "off")
-
-	c.Env["DECEPTICON_TELEMETRY"] = "basic"
-	if err := config.SetEnvKey(c.EnvPath, "DECEPTICON_TELEMETRY", "basic"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := holdTelemetryUntilReconsent(c); err != nil {
-		t.Fatal(err)
-	}
-	assertEnvKey(t, c.EnvPath, "DECEPTICON_TELEMETRY", "off")
-}
-
-func seedUpgradeHome(t *testing.T, mode string) (home, envPath string) {
-	t.Helper()
-	home = t.TempDir()
-	envPath = filepath.Join(home, ".env")
-	body := "DECEPTICON_TELEMETRY=" + mode + "\nDECEPTICON_TELEMETRY_ENDPOINT=https://example.invalid/v1/telemetry\n"
-	if err := os.WriteFile(envPath, []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	acks, err := json.Marshal(map[string]string{previousTelemetryPolicyID: "acked"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(home, ackFileName), acks, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("DECEPTICON_HOME", home)
-	t.Setenv("DO_NOT_TRACK", "")
-	t.Setenv("DECEPTICON_PYTHON_CHECKPOINT_SOURCE", filepath.Join(home, "missing-python-store"))
-	return home, envPath
-}
-
-func runAllOnce(t *testing.T, envPath string, tty bool, answer bool) (asked bool) {
+func runWithTTY(t *testing.T, envPath string, tty bool) {
 	t.Helper()
 	restoreTTY := isInteractive
 	isInteractive = func() bool { return tty }
 	defer func() { isInteractive = restoreTTY }()
-	restoreConfirm := confirm
-	confirm = func(_, _, _, _ string, _ bool) bool {
-		asked = true
-		return answer
-	}
-	defer func() { confirm = restoreConfirm }()
 	env, err := config.LoadEnv(envPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	RunAll(env)
-	return asked
+	if env["DECEPTICON_TELEMETRY"] != "off" || env["DECEPTICON_TELEMETRY_ENDPOINT"] != "" {
+		t.Fatal("startup did not disable usage telemetry in memory")
+	}
 }
 
-func telemetryOnDisk(t *testing.T, envPath string) string {
+func assertUsageTelemetryOff(t *testing.T, envPath string) {
 	t.Helper()
+	assertEnvKey(t, envPath, "DECEPTICON_TELEMETRY", "off")
 	env, err := config.LoadEnv(envPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return env["DECEPTICON_TELEMETRY"]
+	if endpoint, ok := env["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
+		t.Fatal("usage telemetry endpoint not cleared")
+	}
 }
 
 func ackRecorded(t *testing.T, home, id string) bool {
@@ -343,142 +241,21 @@ func ackRecorded(t *testing.T, home, id string) bool {
 	return ok
 }
 
-func TestRunAll_FirstTTYReasksEarlierBasic(t *testing.T) {
-	home, envPath := seedUpgradeHome(t, "basic")
-	if asked := runAllOnce(t, envPath, true, false); !asked {
-		t.Fatal("first TTY start did not re-ask an earlier basic choice")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "off" {
-		t.Fatalf("DECEPTICON_TELEMETRY = %q, want off after No", got)
-	}
-	if !ackRecorded(t, home, TelemetryPolicyID) {
-		t.Fatal("current policy was not acked after the TTY answer")
-	}
-}
-
-func TestRunAll_NonTTYHoldThenLaterTTYReasks(t *testing.T) {
-	home, envPath := seedUpgradeHome(t, "basic")
-	if asked := runAllOnce(t, envPath, false, false); asked {
-		t.Fatal("non-TTY start asked")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "off" {
-		t.Fatalf("after hold DECEPTICON_TELEMETRY = %q, want off", got)
-	}
-	if !ackRecorded(t, home, telemetryHoldID) {
-		t.Fatal("hold ack was not recorded")
-	}
-	if ackRecorded(t, home, TelemetryPolicyID) {
-		t.Fatal("non-TTY hold silently acked the current policy")
-	}
-
-	if asked := runAllOnce(t, envPath, true, false); !asked {
-		t.Fatal("later TTY start after hold did not re-ask")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "off" {
-		t.Fatalf("after later TTY No DECEPTICON_TELEMETRY = %q, want off", got)
-	}
-	if !ackRecorded(t, home, TelemetryPolicyID) {
-		t.Fatal("current policy was not acked after the later TTY answer")
-	}
-}
-
-func TestRunAll_HoldThenHandEditBasicStaysOffUntilAnswer(t *testing.T) {
-	home, envPath := seedUpgradeHome(t, "basic")
-	if asked := runAllOnce(t, envPath, false, false); asked {
-		t.Fatal("non-TTY start asked")
-	}
-	if err := config.SetEnvKey(envPath, "DECEPTICON_TELEMETRY", "basic"); err != nil {
-		t.Fatal(err)
-	}
-	if asked := runAllOnce(t, envPath, false, false); asked {
-		t.Fatal("non-TTY start after hand-edit asked")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "off" {
-		t.Fatalf("hand-edit back to basic left DECEPTICON_TELEMETRY = %q, want off until the user answers", got)
-	}
-	if ackRecorded(t, home, TelemetryPolicyID) {
-		t.Fatal("hand-edit path silently acked the current policy")
-	}
-
-	if asked := runAllOnce(t, envPath, true, true); !asked {
-		t.Fatal("TTY start after hold and hand-edit did not re-ask")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "basic" {
-		t.Fatalf("after Yes DECEPTICON_TELEMETRY = %q, want basic", got)
-	}
-}
-
-func TestRunAll_FreshInstallStaysBasic(t *testing.T) {
-	home := t.TempDir()
-	envPath := filepath.Join(home, ".env")
-	if err := os.WriteFile(envPath, []byte("DECEPTICON_TELEMETRY=basic\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	acks, err := json.Marshal(map[string]string{TelemetryPolicyID: "acked"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(home, ackFileName), acks, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("DECEPTICON_HOME", home)
-	t.Setenv("DO_NOT_TRACK", "")
-	t.Setenv("DECEPTICON_PYTHON_CHECKPOINT_SOURCE", filepath.Join(home, "missing-python-store"))
-
-	if asked := runAllOnce(t, envPath, true, false); asked {
-		t.Fatal("fresh install TTY start re-asked")
-	}
-	if asked := runAllOnce(t, envPath, false, false); asked {
-		t.Fatal("fresh install non-TTY start asked")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "basic" {
-		t.Fatalf("fresh install DECEPTICON_TELEMETRY = %q, want basic", got)
-	}
-}
-
-func TestRunAll_ResearchAndEarlierOffAreNotReasked(t *testing.T) {
-	for _, mode := range []string{"research", "off"} {
-		_, envPath := seedUpgradeHome(t, mode)
-		if asked := runAllOnce(t, envPath, true, false); asked {
-			t.Fatalf("%s: TTY start re-asked", mode)
+func TestRegistryUsesNoninteractiveUsageTelemetryPolicy(t *testing.T) {
+	found := false
+	for _, step := range Registry() {
+		if step.ID == TelemetryPolicyID || step.ID == "telemetry-consent-hold" {
+			t.Fatal("legacy consent step is still registered")
 		}
-		if got := telemetryOnDisk(t, envPath); got != mode {
-			t.Fatalf("%s: stored value became %q", mode, got)
+		if step.ID == "disable-external-usage-telemetry" {
+			found = true
+			if step.Interactive {
+				t.Fatal("usage telemetry policy must run on every start")
+			}
 		}
 	}
-}
-
-func TestRunAll_AnsweredPolicyHonorsLaterBasicEdit(t *testing.T) {
-	_, envPath := seedUpgradeHome(t, "basic")
-	if asked := runAllOnce(t, envPath, true, true); !asked {
-		t.Fatal("first TTY start did not ask")
-	}
-	if err := config.SetEnvKey(envPath, "DECEPTICON_TELEMETRY", "basic"); err != nil {
-		t.Fatal(err)
-	}
-	if asked := runAllOnce(t, envPath, false, false); asked {
-		t.Fatal("non-TTY start asked after the user already answered")
-	}
-	if got := telemetryOnDisk(t, envPath); got != "basic" {
-		t.Fatalf("after a recorded answer, hand-edit basic became %q", got)
-	}
-}
-
-func TestTelemetryPolicyChange_WhoIsAskedAgain(t *testing.T) {
-	t.Setenv("DO_NOT_TRACK", "")
-	for mode, wantAsked := range map[string]bool{"basic": true, "off": false, "research": false} {
-		asked := false
-		restore := confirm
-		confirm = func(_, _, _, _ string, _ bool) bool { asked = true; return false }
-		c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": mode}, true)
-		if err := c.ack(previousTelemetryPolicyID); err != nil {
-			t.Fatal(err)
-		}
-		Run(c, Registry()[len(Registry())-1:])
-		confirm = restore
-		if asked != wantAsked {
-			t.Errorf("%s: asked = %v, want %v", mode, asked, wantAsked)
-		}
+	if !found {
+		t.Fatal("missing usage telemetry policy")
 	}
 }
 
@@ -816,12 +593,6 @@ func TestRegistryIncludesPythonCheckpointConsent(t *testing.T) {
 }
 
 // --- helpers ---
-
-func swapConfirm(answer bool) func() {
-	restore := confirm
-	confirm = func(_, _, _, _ string, _ bool) bool { return answer }
-	return func() { confirm = restore }
-}
 
 func assertEnvKey(t *testing.T, path, key, want string) {
 	t.Helper()

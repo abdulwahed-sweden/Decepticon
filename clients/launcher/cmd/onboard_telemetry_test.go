@@ -1,55 +1,12 @@
 package cmd
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/config"
 )
-
-func TestOnboardingTelemetrySelection(t *testing.T) {
-	for _, tc := range []struct {
-		name, stored, input, want string
-	}{
-		{"fresh default", "", "\n", "basic"},
-		{"existing off", "off", "\n", "off"},
-		{"existing basic", "basic", "\n", "basic"},
-		{"legacy research becomes basic", "research", "\n", "basic"},
-		{"normalized legacy research", " RESEARCH ", "\n", "basic"},
-		{"invalid consent", "unknown", "\n", "off"},
-		{"explicit opt-out", "", "1\n", "off"},
-		{"explicit basic", "off", "2\n", "basic"},
-		{"withdraw research", "research", "1\n", "off"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			mode := onboardingTelemetryChoice(map[string]string{"DECEPTICON_TELEMETRY": tc.stored})
-			field := onboardingTelemetryField(&mode)
-			var output bytes.Buffer
-			if err := field.RunAccessible(&output, strings.NewReader(tc.input)); err != nil {
-				t.Fatal(err)
-			}
-			assertOnboardingTelemetryOutput(t, mode, tc.want)
-		})
-	}
-}
-
-func TestOnboardingTelemetryTUIDefault(t *testing.T) {
-	for _, stored := range []string{"", "off", "basic", "research"} {
-		t.Run("stored_"+stored, func(t *testing.T) {
-			mode := onboardingTelemetryChoice(map[string]string{"DECEPTICON_TELEMETRY": stored})
-			want := mode
-			field := onboardingTelemetryField(&mode)
-			field.Init()
-			field.Focus()
-			field.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
-			assertOnboardingTelemetryOutput(t, mode, want)
-		})
-	}
-}
 
 func TestOnboardingTelemetryTemplateDefault(t *testing.T) {
 	path := filepath.Join(t.TempDir(), ".env")
@@ -60,22 +17,21 @@ func TestOnboardingTelemetryTemplateDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if values["DECEPTICON_TELEMETRY"] != "basic" {
-		t.Fatalf("noninteractive template consent = %q, want basic", values["DECEPTICON_TELEMETRY"])
-	}
+	assertUsageSharingDisabled(t, values)
 }
 
-func TestOnboardingTelemetryPreservesKillSwitchesAndEndpoint(t *testing.T) {
-	for _, endpoint := range []string{"", "https://telemetry.invalid/synthetic"} {
-		t.Run(endpoint, func(t *testing.T) {
+func TestOnboardingAlwaysDisablesUsageSharing(t *testing.T) {
+	for _, mode := range []string{"", "off", "basic", "research", "unknown"} {
+		t.Run(mode, func(t *testing.T) {
 			existing := map[string]string{
 				"DO_NOT_TRACK":                  "1",
 				"BENCHMARK_MODE":                "true",
-				"DECEPTICON_TELEMETRY_ENDPOINT": endpoint,
-				"DECEPTICON_TELEMETRY":          "off",
+				"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid/synthetic",
+				"DECEPTICON_TELEMETRY":          mode,
 			}
-			values := map[string]string{}
-			setOnboardingTelemetryValues(values, existing, "basic")
+			values := map[string]string{"DECEPTICON_TELEMETRY": "basic"}
+			setOnboardingTelemetryValues(values, existing)
+			assertUsageSharingDisabled(t, values)
 			path := filepath.Join(t.TempDir(), ".env")
 			if err := config.WriteEnvFromEmbed(path, values); err != nil {
 				t.Fatal(err)
@@ -84,19 +40,21 @@ func TestOnboardingTelemetryPreservesKillSwitchesAndEndpoint(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, key := range []string{"DO_NOT_TRACK", "BENCHMARK_MODE", "DECEPTICON_TELEMETRY_ENDPOINT"} {
+			assertUsageSharingDisabled(t, written)
+			for _, key := range []string{"DO_NOT_TRACK", "BENCHMARK_MODE"} {
 				if written[key] != existing[key] {
 					t.Fatalf("%s changed from %q to %q", key, existing[key], written[key])
 				}
 			}
-			if written["DECEPTICON_TELEMETRY"] != "basic" || existing["DECEPTICON_TELEMETRY"] != "off" {
-				t.Fatal("explicit choice not saved independently of existing configuration")
+			if existing["DECEPTICON_TELEMETRY"] != mode {
+				t.Fatal("existing settings map was modified")
 			}
 		})
 	}
 }
 
-func TestOnboardingTelemetryBackfillPreservesConsent(t *testing.T) {
+func TestOnboardingBackfillPreservesExistingKeys(t *testing.T) {
+	// Backfill itself remains additive; the startup policy handles old consent.
 	for _, mode := range []string{"off", "basic", "research"} {
 		t.Run(mode, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), ".env")
@@ -117,35 +75,12 @@ func TestOnboardingTelemetryBackfillPreservesConsent(t *testing.T) {
 	}
 }
 
-func assertOnboardingTelemetryOutput(t *testing.T, mode, want string) {
+func assertUsageSharingDisabled(t *testing.T, values map[string]string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), ".env")
-	if err := config.WriteEnvFromEmbed(path, map[string]string{"DECEPTICON_TELEMETRY": mode}); err != nil {
-		t.Fatal(err)
+	if got := values["DECEPTICON_TELEMETRY"]; got != "off" {
+		t.Fatalf("usage sharing mode = %q, want off", got)
 	}
-	values, err := config.LoadEnv(path)
-	if err != nil {
-		t.Fatal(err)
+	if endpoint, ok := values["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
+		t.Fatal("usage sharing destination must be explicitly empty")
 	}
-	if got := values["DECEPTICON_TELEMETRY"]; got != want {
-		t.Fatalf("written telemetry = %q, want %q", got, want)
-	}
-}
-
-// Run explicitly from a real terminal to exercise only the consent component,
-// without provider discovery, credentials, containers, or model calls.
-func TestOnboardingTelemetryManualForm(t *testing.T) {
-	if os.Getenv("DECEPTICON_TEST_TELEMETRY_TUI") != "1" {
-		t.Skip("manual terminal drive only")
-	}
-	mode := onboardingTelemetryChoice(nil)
-	if err := onboardingTelemetryField(&mode).Run(); err != nil {
-		t.Fatal(err)
-	}
-	want := os.Getenv("DECEPTICON_TEST_TELEMETRY_EXPECT")
-	if want == "" {
-		want = "basic"
-	}
-	assertOnboardingTelemetryOutput(t, mode, want)
-	t.Logf("Synthetic temporary .env saved and loaded with consent %q", mode)
 }

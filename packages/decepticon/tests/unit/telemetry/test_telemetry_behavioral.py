@@ -90,7 +90,8 @@ def test_persisted_mode_roundtrip(tmp_path) -> None:
     set_persisted_mode(TelemetryMode.BASIC, env)
     assert persisted_mode(env) is TelemetryMode.BASIC
     cfg = resolve_config({**env, "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw"})
-    assert cfg.mode is TelemetryMode.BASIC and cfg.enabled is True
+    assert cfg.mode is TelemetryMode.OFF and cfg.enabled is False
+    assert cfg.endpoint is None
 
 
 def test_persisted_research_maps_to_basic(tmp_path) -> None:
@@ -99,7 +100,8 @@ def test_persisted_research_maps_to_basic(tmp_path) -> None:
     (tmp_path / "telemetry" / "mode").write_text("research", encoding="utf-8")
     assert persisted_mode(env) is TelemetryMode.BASIC
     cfg = resolve_config({**env, "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw"})
-    assert cfg.mode is TelemetryMode.BASIC and cfg.enabled is True
+    assert cfg.mode is TelemetryMode.OFF and cfg.enabled is False
+    assert cfg.endpoint is None
 
 
 def test_off_overrides_persisted_mode(tmp_path) -> None:

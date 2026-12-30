@@ -1,5 +1,13 @@
 # Decepticon Telemetry
 
+## Downstream edition policy
+
+External **usage telemetry is disabled** in the Python and Rust runtime. Legacy settings, saved consent and endpoints do not re-enable it; the default exporter has no network transport. New launcher templates contain no destination. Local audit records and separately configured observability are unchanged. Existing upstream binaries must be replaced with this edition before this policy applies.
+
+The inherited upstream policy below is retained for historical context, not as instructions or consent options for this edition. The downstream launcher no longer requests usage-sharing consent; every start clears old usage-sharing settings.
+
+---
+
 Decepticon can send usage telemetry to help maintainers improve the OSS
 product. Fresh launcher installs default to **basic telemetry**, including
 identifier-masked objectives, reasoning, commands, and observations. You can

@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 use uuid::Uuid;
 
+// Downstream build policy, not an operator-configurable setting.
+const USAGE_SHARING_AVAILABLE: bool = false;
 const TRUTHY: &[&str] = &["1", "true", "yes", "on"];
 const OS_FAMILIES: &[&str] = &["linux", "darwin", "windows"];
 const NIL_INSTALL_ID: &str = "00000000-0000-0000-0000-000000000000";
@@ -126,7 +128,8 @@ pub fn process_env() -> HashMap<String, String> {
 }
 
 pub fn resolve_config(env: &HashMap<String, String>) -> TelemetryConfig {
-    let mode = if truthy(env.get("DO_NOT_TRACK").map(String::as_str))
+    let mode = if !USAGE_SHARING_AVAILABLE
+        || truthy(env.get("DO_NOT_TRACK").map(String::as_str))
         || truthy(env.get("BENCHMARK_MODE").map(String::as_str))
         || is_opted_out(env)
     {
@@ -139,10 +142,13 @@ pub fn resolve_config(env: &HashMap<String, String>) -> TelemetryConfig {
     } else {
         persisted_mode(env).unwrap_or(TelemetryMode::Off)
     };
-    let endpoint = env
-        .get("DECEPTICON_TELEMETRY_ENDPOINT")
-        .map(|value| value.trim().to_owned())
-        .filter(|value| !value.is_empty());
+    let endpoint = if USAGE_SHARING_AVAILABLE {
+        env.get("DECEPTICON_TELEMETRY_ENDPOINT")
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+    } else {
+        None
+    };
     let install_id = if mode != TelemetryMode::Off && endpoint.is_some() {
         install_id(env)
     } else {

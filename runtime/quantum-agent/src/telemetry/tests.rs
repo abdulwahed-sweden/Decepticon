@@ -88,7 +88,8 @@ fn consent_defaults_off_and_fails_closed() {
         ("DECEPTICON_HOME", home.path().to_str().unwrap()),
         ("DECEPTICON_TELEMETRY_ENDPOINT", "https://gw.example"),
     ]));
-    assert_eq!(persisted.mode, TelemetryMode::Basic);
+    assert_eq!(persisted.mode, TelemetryMode::Off);
+    assert!(persisted.endpoint.is_none());
     std::fs::write(telemetry.join("opt_out"), "opted out\n").unwrap();
     assert_eq!(
         resolve_config(&env(&[
@@ -104,7 +105,9 @@ fn consent_defaults_off_and_fails_closed() {
         ("DECEPTICON_TELEMETRY_ENDPOINT", "https://gw.example"),
         ("DECEPTICON_HOME", "/tmp/decepticon-telemetry-consent-test"),
     ]));
-    assert!(enabled.enabled());
+    assert!(!enabled.enabled());
+    assert!(enabled.endpoint.is_none());
+    assert_eq!(enabled.install_id, "00000000-0000-0000-0000-000000000000");
 }
 
 #[test]
