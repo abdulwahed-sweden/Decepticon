@@ -157,7 +157,11 @@ def test_contribute_workflow_is_locked_down() -> None:
     assert workflow["permissions"] == {}
     job = workflow["jobs"]["pr-merged"]
     assert job["permissions"] == {}
-    assert job["if"] == "github.event.pull_request.merged == true"
+    # Inherited upstream notification: never runs in a downstream repository.
+    assert job["if"] == (
+        "github.repository == 'BitterSecurity/Decepticon' && "
+        "github.event.pull_request.merged == true"
+    )
     checkout = job["steps"][0]
     assert checkout["with"]["ref"] == "${{ github.event.repository.default_branch }}"
     assert checkout["with"]["persist-credentials"] is False
@@ -175,6 +179,13 @@ def test_release_workflow_skips_without_checking_out_untrusted_code() -> None:
     triggers = workflow[True]
     assert triggers["release"]["types"] == ["published"]
     assert triggers["workflow_run"]["workflows"] == ["Release"]
+    condition = " ".join(workflow["jobs"]["notify"]["if"].split())
+    assert condition == (
+        "github.repository == 'BitterSecurity/Decepticon' && ( "
+        "github.event_name == 'release' || ( "
+        "github.event.workflow_run.conclusion == 'success' && "
+        "github.event.workflow_run.event == 'workflow_dispatch' ) )"
+    )
     notify = workflow["jobs"]["notify"]["steps"][1]
     assert notify["env"]["RELEASE_BODY"] == "${{ github.event.release.body }}"
     assert "python3 .github/scripts/discord_notify.py release" in notify["run"]

@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed test coverage for the upstream-only guard on inherited Discord notifications, fixing a check left stale by the D4 change ([PR #14](https://github.com/abdulwahed-sweden/Hirbaa/pull/14)).
+
 - Merged aligning stale telemetry tests with the disabled-telemetry behavior, restoring formatting and pointing issue templates and environment guidance at this edition ([PR #10](https://github.com/abdulwahed-sweden/Decepticon/pull/10)).
 
 - Merged repository-scoped changelog synchronization so downstream PR numbers cannot change inherited upstream history ([PR #8](https://github.com/abdulwahed-sweden/Decepticon/pull/8)).
