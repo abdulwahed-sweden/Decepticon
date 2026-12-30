@@ -227,7 +227,6 @@ class CiAggregateTests(unittest.TestCase):
     def test_path_selected_qualifications_control_required_success(self) -> None:
         workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         steps = workflow["jobs"]["changes"]["steps"]
-        app = next(step for step in steps if step.get("id") == "app")
         qualifications = next(step for step in steps if step.get("id") == "qualifications")
         security = yaml.safe_load(qualifications["with"]["filters"])["security"]
         self.assertEqual(qualifications["with"]["predicate-quantifier"], "every")
