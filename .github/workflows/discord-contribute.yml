@@ -15,7 +15,8 @@ permissions: {}
 jobs:
   pr-merged:
     name: Notify Discord #contribute of a merged pull request
-    if: github.event.pull_request.merged == true
+    # Inherited upstream notification; downstream repositories need their own setup.
+    if: github.repository == 'BitterSecurity/Decepticon' && github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
