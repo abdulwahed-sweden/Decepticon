@@ -111,10 +111,7 @@ func Run(c *Ctx, steps []Step) {
 	}
 }
 
-// MarkAcked records an interactive migration as already handled. The
-// onboard wizard calls this for the telemetry policy so a fresh install —
-// which just made the same choice in the wizard — never gets re-prompted
-// at first start.
+// MarkAcked records an interactive migration as already handled.
 func MarkAcked(home, id string) error {
 	c := &Ctx{ackPath: filepath.Join(home, ackFileName)}
 	c.loadAcks()

@@ -10,7 +10,6 @@ import (
 	"charm.land/huh/v2"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/cmd/infracontrol"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/config"
-	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/migrate"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/platform"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/starprompt"
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/ui"
@@ -316,7 +315,6 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 		language            = "en"
 		useLangSmith        bool
 		langSmithKey        string
-		telemetryChoice     = onboardingTelemetryChoice(existingEnv)
 	)
 	// Probe the host environment so the wizard can confirm — up front —
 	// that this machine (whatever OS/arch it is) can actually run the
@@ -943,10 +941,6 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 			).Title("5 / 5  ·  LangSmith").
 				WithHideFunc(func() bool { return !useLangSmith }),
 
-			// Step 5c: basic telemetry consent; preserve existing opt-outs.
-			huh.NewGroup(
-				onboardingTelemetryField(&telemetryChoice),
-			).Title("5 / 5  ·  Usage telemetry"),
 		).WithTheme(ui.FormTheme())
 	}
 
@@ -1183,10 +1177,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 			values["LANGSMITH_PROJECT"] = "decepticon"
 		}
 
-		// Anonymous usage telemetry consent. Only sends when a gateway endpoint is
-		// configured (DECEPTICON_TELEMETRY_ENDPOINT, shipped in .env.example); an
-		// unset endpoint keeps it dormant even when the user opted in.
-		setOnboardingTelemetryValues(values, existingEnv, telemetryChoice)
+		setOnboardingTelemetryValues(values, existingEnv)
 
 		// Probe custom/cloud endpoints with the entered key (overlapping
 		// so timeouts do not stack), then gate the whole answer set.
@@ -1250,13 +1241,6 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("write .env: %w", err)
 	}
 
-	// Record the telemetry policy as acknowledged: this fresh install just
-	// answered the same consent question the start-time re-consent migration
-	// would ask, so it must never be re-prompted.
-	if err := migrate.MarkAcked(config.DecepticonHome(), migrate.TelemetryPolicyID); err != nil {
-		ui.Warning("Could not record telemetry consent ack: " + err.Error())
-	}
-
 	// Summary
 	ui.Println()
 	ui.Println(ui.Green.Render("  ✓ Configuration saved"))
@@ -1268,9 +1252,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 	if useLangSmith {
 		ui.Println(ui.Dim.Render("  │") + ui.Cyan.Render("  LangSmith ") + ui.Green.Render("enabled"))
 	}
-	if telemetryChoice != "off" {
-		ui.Println(ui.Dim.Render("  │") + ui.Cyan.Render("  Telemetry ") + ui.Green.Render(telemetryChoice))
-	}
+	ui.Println(ui.Dim.Render("  │") + ui.Cyan.Render("  Telemetry ") + ui.Dim.Render("disabled"))
 	ui.Println(ui.Dim.Render("  │"))
 	ui.Println(ui.Dim.Render("  │  ") + ui.Dim.Render(config.EnvPath()))
 	ui.Println(ui.Dim.Render("  └──────────────────────────────────┘"))
@@ -1336,38 +1318,15 @@ func onboardingInstallationSecrets(existing map[string]string) (config.Installat
 	return secrets, nil
 }
 
-// onboardingTelemetryChoice defaults fresh installs to basic telemetry,
-// preserves opt-outs, and treats legacy research as basic.
-func onboardingTelemetryChoice(existing map[string]string) string {
-	switch strings.ToLower(strings.TrimSpace(existing["DECEPTICON_TELEMETRY"])) {
-	case "", "research", "basic":
-		return "basic"
-	default:
-		return "off"
-	}
-}
-
-// Keep existing kill switches and endpoint policy when setup is reopened.
-// In particular, an intentionally empty endpoint must not become the template
-// gateway simply because another onboarding answer changed.
-func setOnboardingTelemetryValues(values, existing map[string]string, choice string) {
-	for _, key := range []string{"DO_NOT_TRACK", "BENCHMARK_MODE", "DECEPTICON_TELEMETRY_ENDPOINT"} {
+// Preserve unrelated opt-out settings and clear legacy usage-sharing settings.
+func setOnboardingTelemetryValues(values, existing map[string]string) {
+	for _, key := range []string{"DO_NOT_TRACK", "BENCHMARK_MODE"} {
 		if value, ok := existing[key]; ok {
 			values[key] = value
 		}
 	}
-	values["DECEPTICON_TELEMETRY"] = choice
-}
-
-func onboardingTelemetryField(choice *string) *huh.Select[string] {
-	return huh.NewSelect[string]().
-		Title(migrate.TelemetryConsentTitle).
-		Description(migrate.TelemetryConsentBlurb).
-		Options(
-			huh.NewOption("No, keep it off", "off"),
-			huh.NewOption("Basic: stats and masked reasoning (recommended)", "basic"),
-		).
-		Value(choice)
+	values["DECEPTICON_TELEMETRY"] = "off"
+	values["DECEPTICON_TELEMETRY_ENDPOINT"] = ""
 }
 
 func contains(haystack []string, needle string) bool {

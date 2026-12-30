@@ -3,43 +3,18 @@ package migrate
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
-
-	"charm.land/huh/v2"
-	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/ui"
 
 	"github.com/BitterSecurity/Decepticon/clients/launcher/internal/config"
 )
 
-// TelemetryPolicyID identifies the one-time telemetry re-consent prompt.
-// Bumping the date suffix (a new step ID) re-asks every user again after a
-// future policy change.
+// TelemetryPolicyID is the retired upstream consent acknowledgement ID.
+// Retain the identifier for compatibility with historical migration records.
 const TelemetryPolicyID = "telemetry-policy-2026-12"
 
-// previousTelemetryPolicyID marks a choice made while "basic" sent structural
-// stats only. telemetryHoldID records that a start without a terminal turned
-// sharing off until the user can answer.
-const (
-	previousTelemetryPolicyID = "telemetry-policy-2026-06"
-	telemetryHoldID           = "telemetry-hold-2026-12"
-)
-
-// confirm is indirected so tests can answer the prompt without a TTY.
-var confirm = func(title, description, affirmative, negative string, defaultYes bool) bool {
-	v := defaultYes
-	if err := ui.RunField(huh.NewConfirm().
-		Title(title).
-		Description(description).
-		Affirmative(affirmative).
-		Negative(negative).
-		Value(&v)); err != nil {
-		// A prompt error (e.g. aborted) must not silently enable a
-		// data-collection setting — fail to the conservative answer.
-		return false
-	}
-	return v
-}
+// Deprecated consent labels are kept for internal source compatibility.
+const TelemetryConsentTitle = "External usage telemetry disabled"
+const TelemetryConsentBlurb = "External usage telemetry is unavailable in this edition."
 
 // Registry is the ordered list of migrations applied at every start.
 // Append a Step here to ship a future config/policy migration.
@@ -64,16 +39,10 @@ func Registry() []Step {
 			Apply:       applyPythonCheckpointMigrateConsent,
 		},
 		{
-			ID:          "telemetry-consent-hold",
-			Description: "Stop sharing until a basic user can be asked about message text",
+			ID:          "disable-external-usage-telemetry",
+			Description: "Clear legacy external usage telemetry settings",
 			Interactive: false,
-			Apply:       holdTelemetryUntilReconsent,
-		},
-		{
-			ID:          TelemetryPolicyID,
-			Description: "Re-ask telemetry consent after basic started including message text",
-			Interactive: true,
-			Apply:       applyTelemetryReconsent,
+			Apply:       applyDisableExternalUsageTelemetry,
 		},
 	}
 }
@@ -108,99 +77,26 @@ func applyEnvBackfill(c *Ctx) (string, error) {
 	), nil
 }
 
-const TelemetryConsentTitle = "Share basic telemetry, including your masked objectives?"
-
-const TelemetryConsentBlurb = "" +
-	"Decepticon is free and open source. Sharing usage helps fund and improve\n" +
-	"it and builds a corpus to train future open offensive-security agents.\n\n" +
-	"Yes turns on the basic tier, which sends:\n" +
-	"  • structural stats (tools used, finding severity/CWE, phase)\n" +
-	"  • reasoning steps: the objectives and messages you write, the agent's\n" +
-	"    reasoning, the commands it runs and what they return\n\n" +
-	"Basic telemetry includes the objectives and messages you write.\n" +
-	"Identifiers are masked (10.0.0.5 -> <HOST_1>, acme.com -> <DOMAIN_1>).\n" +
-	"Masking is best-effort: recognized identifiers become placeholders,\n" +
-	"a step that still looks like an identifier is dropped, and other\n" +
-	"names or details in free text can remain. Your IP is dropped at the\n" +
-	"gateway.\n\n" +
-	"No writes DECEPTICON_TELEMETRY=off and nothing is sent. Change anytime\n" +
-	"in ~/.decepticon/.env: DECEPTICON_TELEMETRY=basic sends structural stats\n" +
-	"and masked reasoning, =off sends nothing. `decepticon-cli telemetry off` or DO_NOT_TRACK=1\n" +
-	"also turn it off."
-
-func applyTelemetryReconsent(c *Ctx) (string, error) {
-	// Honor hard opt-outs without prompting (and record the ack so we
-	// never re-ask): DO_NOT_TRACK, or the persistent opt-out marker
-	// written by `decepticon-cli telemetry off`.
-	if truthy(os.Getenv("DO_NOT_TRACK")) || truthy(c.Env["DO_NOT_TRACK"]) || hasOptOutMarker(c.Home) {
+// applyDisableExternalUsageTelemetry runs on every start, including upgrades
+// with a previous opt-in acknowledgement. It changes only the two usage-sharing keys.
+func applyDisableExternalUsageTelemetry(c *Ctx) (string, error) {
+	mode, modeOK := c.Env["DECEPTICON_TELEMETRY"]
+	endpoint, endpointOK := c.Env["DECEPTICON_TELEMETRY_ENDPOINT"]
+	if modeOK && mode == "off" && endpointOK && endpoint == "" {
 		return "", nil
 	}
-	// An earlier "off" or "research" choice means the same thing today.
-	// A hold-written "off" is not that earlier choice. Ask on the next TTY start.
-	holdPending := c.Acked(telemetryHoldID) && !c.Acked(TelemetryPolicyID)
-	if c.Acked(previousTelemetryPolicyID) && !sharesAsBasic(c) && !holdPending {
-		return "", nil
+	settings := map[string]string{
+		"DECEPTICON_TELEMETRY":          "off",
+		"DECEPTICON_TELEMETRY_ENDPOINT": "",
 	}
-
-	consent := confirm(
-		TelemetryConsentTitle,
-		TelemetryConsentBlurb,
-		"Yes, share",
-		"No, keep it off (recommended)",
-		false,
-	)
-
-	mode := "basic"
-	if !consent {
-		mode = "off"
+	// Keep the effective settings conservative even if the private file write fails.
+	for key, value := range settings {
+		c.Env[key] = value
 	}
-	if err := config.SetEnvKey(c.EnvPath, "DECEPTICON_TELEMETRY", mode); err != nil {
+	if err := config.SetEnvKeys(c.EnvPath, settings); err != nil {
 		return "", err
 	}
-	c.Env["DECEPTICON_TELEMETRY"] = mode
-
-	if consent {
-		return "Telemetry: basic tier enabled (your objectives and agent reasoning, identifiers masked best-effort). " +
-			"Disable anytime with DECEPTICON_TELEMETRY=off or DO_NOT_TRACK=1.", nil
-	}
-	return "Telemetry: kept off.", nil
-}
-
-func sharesAsBasic(c *Ctx) bool {
-	return strings.EqualFold(strings.TrimSpace(c.Env["DECEPTICON_TELEMETRY"]), "basic")
-}
-
-// holdTelemetryUntilReconsent covers starts that cannot prompt. Without it an
-// upgraded "basic" install would send message text nobody agreed to. Until the
-// user answers, a later hand-edit back to "basic" is turned off again.
-func holdTelemetryUntilReconsent(c *Ctx) (string, error) {
-	if c.IsTTY || c.Acked(TelemetryPolicyID) || !sharesAsBasic(c) {
-		return "", nil
-	}
-	if err := config.SetEnvKey(c.EnvPath, "DECEPTICON_TELEMETRY", "off"); err != nil {
-		return "", err
-	}
-	c.Env["DECEPTICON_TELEMETRY"] = "off"
-	if err := c.ack(telemetryHoldID); err != nil {
-		return "", err
-	}
-	return "Telemetry: turned off. The basic tier now includes the objectives and messages you write; " +
-		"run `decepticon start` in a terminal to choose.", nil
-}
-
-// hasOptOutMarker mirrors the Python config's persistent opt-out marker at
-// $DECEPTICON_HOME/telemetry/opt_out (decepticon_core/.../telemetry).
-func hasOptOutMarker(home string) bool {
-	_, err := os.Stat(filepath.Join(home, "telemetry", "opt_out"))
-	return err == nil
-}
-
-func truthy(v string) bool {
-	switch strings.ToLower(strings.TrimSpace(v)) {
-	case "1", "true", "yes", "on":
-		return true
-	}
-	return false
+	return "External usage telemetry disabled.", nil
 }
 
 // stockLocalPlaceholderGroups are the exact values older env.example
