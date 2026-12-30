@@ -1276,7 +1276,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 	// --reset` does not re-prompt.
 	starprompt.PromptIfNotStarred()
 
-	ui.DimText("  Run 'decepticon' to start the platform")
+	ui.DimText("  Run 'hirbaa' to start the platform")
 	return nil
 }
 
