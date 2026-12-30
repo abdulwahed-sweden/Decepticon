@@ -238,3 +238,17 @@ func TestBaseArgs_UserOverride(t *testing.T) {
 		t.Fatalf("user override not passed with -f: %v", args)
 	}
 }
+
+func TestContainerNameFollowsComposeProject(t *testing.T) {
+	for _, tc := range []struct{ stack, project, want string }{
+		{"", "", "decepticon-litellm"},
+		{"stack2", "", "decepticon-stack2-litellm"},
+		{"stack2", "hirbaa-smoke", "hirbaa-smoke-litellm"},
+	} {
+		t.Setenv("DECEPTICON_STACK_NAME", tc.stack)
+		t.Setenv("DECEPTICON_COMPOSE_PROJECT", tc.project)
+		if got := ContainerName("litellm"); got != tc.want {
+			t.Errorf("stack=%q project=%q: ContainerName = %q, want %q", tc.stack, tc.project, got, tc.want)
+		}
+	}
+}

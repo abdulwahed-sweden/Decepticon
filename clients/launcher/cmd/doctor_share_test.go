@@ -139,7 +139,7 @@ func TestDoctorShareInspectsOnlyTheSelectedStack(t *testing.T) {
 [ "$1" = inspect ] || exit 2
 case "$3" in
   image) printf '%s\n' "$DOCTOR_SHARE_IMAGE_FIXTURE" ;;
-  container) [ "$6" = decepticon-share-fixture-langgraph ] || exit 2
+  container) [ "$6" = support-fixture-langgraph ] || exit 2
              printf '%s\n' "$DOCTOR_SHARE_FIXTURE" ;;
   *) exit 2 ;;
 esac

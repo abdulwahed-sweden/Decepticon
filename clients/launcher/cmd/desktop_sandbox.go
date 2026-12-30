@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	opsinternal "github.com/BitterSecurity/Decepticon/clients/launcher/internal/infracontrol"
 	"os"
 	"os/exec"
 	"path"
@@ -89,10 +90,7 @@ func inspectWorkspaceContainer(rt containerruntime.Runtime, name string) (*works
 // started outside the launcher (e.g. `docker compose up -d sandbox`); when no
 // run is active, Compose recreates it with the engagement binding on start.
 func checkDesktopSandboxMount(env map[string]string, stackName, home, engagementName, expected string) error {
-	prefix := "decepticon-"
-	if stackName != "" {
-		prefix += stackName + "-"
-	}
+	prefix := opsinternal.ComposeProjectNameFor(stackName) + "-"
 	rt, err := containerruntime.Detect()
 	if err != nil {
 		return fmt.Errorf("inspect existing sandbox: %w", err)

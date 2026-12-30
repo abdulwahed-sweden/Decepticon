@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: containers/c2-havoc.Dockerfile
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-c2-havoc
+    container_name: ${COMPOSE_PROJECT_NAME}-c2-havoc
     profiles: ["c2-havoc"]
     networks:
       - sandbox-net
