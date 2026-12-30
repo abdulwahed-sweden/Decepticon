@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed project-scoped container names (`<project>-<service>`) so test and development stacks cannot collide with an installed stack; default names are unchanged ([PR #20](https://github.com/abdulwahed-sweden/Hirbaa/pull/20)).
+
 - Merged aligning stale telemetry tests with the disabled-telemetry behavior, restoring formatting and pointing issue templates and environment guidance at this edition ([PR #10](https://github.com/abdulwahed-sweden/Decepticon/pull/10)).
 
 - Merged repository-scoped changelog synchronization so downstream PR numbers cannot change inherited upstream history ([PR #8](https://github.com/abdulwahed-sweden/Decepticon/pull/8)).
