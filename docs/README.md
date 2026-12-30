@@ -1,4 +1,4 @@
-# Documentation
+# Documentation index
 
 Start here. Guides describe the inherited project; proposals and dated evidence are not release claims.
 
@@ -29,7 +29,7 @@ Start here. Guides describe the inherited project; proposals and dated evidence 
 | `benchmark/`, `tests/` | Evaluation and verification |
 | `docs/` | Guides and historical records |
 
-The desktop shell is not part of the upstream OSS installer. The legacy Electron shell is retired.
+The upstream published Python release and source Quantum runtime are distinct. Neither has been independently qualified for this edition. The desktop shell is not part of the upstream OSS installer; the legacy Electron shell is retired.
 
 ## Historical and supporting records
 
