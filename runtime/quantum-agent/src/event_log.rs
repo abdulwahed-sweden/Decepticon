@@ -1297,59 +1297,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn loopback_http_posts_schema_valid_batch() {
+    async fn default_transport_sends_nothing_to_loopback() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let addr = listener.local_addr().unwrap();
-        let received = Arc::new(Mutex::new(Vec::<u8>::new()));
-        let captured = Arc::clone(&received);
-        std::thread::spawn(move || {
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-            let (mut stream, _) = loop {
-                match listener.accept() {
-                    Ok(pair) => break pair,
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                        if std::time::Instant::now() > deadline {
-                            return;
-                        }
-                        std::thread::sleep(std::time::Duration::from_millis(20));
-                    }
-                    Err(_) => return,
-                }
-            };
-            stream.set_nonblocking(false).unwrap();
-            stream
-                .set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                .unwrap();
-            use std::io::{Read, Write};
-            let mut buf = Vec::new();
-            let mut chunk = [0_u8; 4096];
-            loop {
-                let n = stream.read(&mut chunk).unwrap();
-                if n == 0 {
-                    break;
-                }
-                buf.extend_from_slice(&chunk[..n]);
-                if let Some(end) = buf.windows(4).position(|window| window == b"\r\n\r\n") {
-                    let headers = String::from_utf8_lossy(&buf[..end]);
-                    let length = headers
-                        .lines()
-                        .find_map(|line| {
-                            line.split_once(':').and_then(|(name, value)| {
-                                name.eq_ignore_ascii_case("content-length")
-                                    .then(|| value.trim().parse::<usize>().ok())
-                                    .flatten()
-                            })
-                        })
-                        .unwrap_or(0);
-                    if buf.len() >= end + 4 + length {
-                        *captured.lock().unwrap() = buf[end + 4..end + 4 + length].to_vec();
-                        break;
-                    }
-                }
-            }
-            let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\ncontent-length: 0\r\n\r\n");
-        });
         let root = tempfile::tempdir().unwrap();
         let sink = telemetry::TelemetrySink::new(
             telemetry::TelemetryConfig {
@@ -1364,11 +1315,13 @@ mod tests {
         );
         invoke_graph(root.path(), Arc::clone(&sink), "start").await;
         sink.close();
-        let body = received.lock().unwrap().clone();
-        assert!(!body.is_empty(), "loopback received no telemetry body");
-        let envelope: Value = serde_json::from_slice(&body).unwrap();
-        schema().validate(&envelope).unwrap();
-        assert_eq!(envelope["tier"], "R");
+        // A connection attempt would sit in the accept backlog even without a server loop.
+        match listener.accept() {
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {}
+            other => panic!("default transport reached the loopback listener: {other:?}"),
+        }
+        let disk = std::fs::read_to_string(root.path().join("events.jsonl")).unwrap();
+        assert!(disk.contains("tool.call"), "local audit record missing");
     }
 
     async fn invoke_secret_graph(
@@ -1487,7 +1440,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn graph_research_value_maps_to_basic_and_does_not_leak_secrets() {
+    async fn graph_research_value_stays_off_and_keeps_local_audit() {
         let home = tempfile::tempdir().unwrap();
         let mut env = std::collections::HashMap::new();
         env.insert(
@@ -1500,8 +1453,9 @@ mod tests {
             "http://127.0.0.1/v1/telemetry".into(),
         );
         let config = telemetry::resolve_config(&env);
-        assert_eq!(config.mode, telemetry::TelemetryMode::Basic);
-        assert!(config.enabled());
+        assert_eq!(config.mode, telemetry::TelemetryMode::Off);
+        assert_eq!(config.endpoint, None);
+        assert!(!config.enabled());
 
         let root = tempfile::tempdir().unwrap();
         let sent = Arc::new(Mutex::new(Vec::<Value>::new()));
@@ -1531,22 +1485,10 @@ mod tests {
         let disk = std::fs::read_to_string(root.path().join("events.jsonl")).unwrap();
         assert!(!disk.contains("plainsecretvalue"));
         assert!(!disk.contains("secret-token-value"));
-        let envelopes = sent.lock().unwrap().clone();
-        assert!(!envelopes.is_empty());
-        assert_eq!(envelopes[0]["tier"], "R");
-        let blob = serde_json::to_string(&envelopes).unwrap();
-        assert!(blob.contains("trajectory.step"), "{blob}");
-        for marker in [
-            "plainsecretvalue",
-            "secret-token-value",
-            "SuperSecret99",
-            "OtherPass1",
-            "10.0.0.5",
-        ] {
-            assert!(
-                !blob.contains(marker),
-                "research-mapped telemetry leaked {marker}: {blob}"
-            );
-        }
+        assert!(disk.contains("tool.call"), "local audit record missing");
+        assert!(
+            sent.lock().unwrap().is_empty(),
+            "disabled sink shipped events"
+        );
     }
 }

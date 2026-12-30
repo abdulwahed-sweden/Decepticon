@@ -95,9 +95,9 @@ func TestDisableExternalUsageTelemetry(t *testing.T) {
 			c := newTestCtx(t, map[string]string{"DECEPTICON_TELEMETRY": mode}, true)
 			if err := config.SetEnvKeys(c.EnvPath, map[string]string{
 				"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid/synthetic",
-				"DO_NOT_TRACK": "1",
-				"BENCHMARK_MODE": "true",
-				"UNRELATED_SETTING": "preserve",
+				"DO_NOT_TRACK":                  "1",
+				"BENCHMARK_MODE":                "true",
+				"UNRELATED_SETTING":             "preserve",
 			}); err != nil {
 				t.Fatal(err)
 			}
@@ -182,7 +182,7 @@ func TestRunAll_DisablesLegacyUsageTelemetryOnEveryStart(t *testing.T) {
 			assertUsageTelemetryOff(t, envPath)
 			// A later edit must not re-enable sharing on the next launch.
 			if err := config.SetEnvKeys(envPath, map[string]string{
-				"DECEPTICON_TELEMETRY": "basic",
+				"DECEPTICON_TELEMETRY":          "basic",
 				"DECEPTICON_TELEMETRY_ENDPOINT": "https://telemetry.invalid",
 			}); err != nil {
 				t.Fatal(err)

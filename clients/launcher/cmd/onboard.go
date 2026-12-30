@@ -940,7 +940,6 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 					Validate(nonPlaceholder("LANGSMITH_API_KEY", "paste a real LangSmith API key (lsv2_...)")),
 			).Title("5 / 5  ·  LangSmith").
 				WithHideFunc(func() bool { return !useLangSmith }),
-
 		).WithTheme(ui.FormTheme())
 	}
 

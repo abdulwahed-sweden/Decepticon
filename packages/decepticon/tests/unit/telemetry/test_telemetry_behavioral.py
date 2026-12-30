@@ -114,13 +114,12 @@ def test_off_overrides_persisted_mode(tmp_path) -> None:
     )
 
 
-def test_env_overrides_persisted_mode(tmp_path) -> None:
+def test_env_and_persisted_basic_stay_off(tmp_path) -> None:
     env = {"DECEPTICON_HOME": str(tmp_path), "DECEPTICON_TELEMETRY": "basic"}
     set_persisted_mode(TelemetryMode.BASIC, env)
-    assert (
-        resolve_config({**env, "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw"}).mode
-        is TelemetryMode.BASIC
-    )
+    cfg = resolve_config({**env, "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw"})
+    assert cfg.mode is TelemetryMode.OFF and cfg.enabled is False
+    assert cfg.endpoint is None
 
 
 # ── client runtime dims (arch / py) ──────────────────────────────────────────

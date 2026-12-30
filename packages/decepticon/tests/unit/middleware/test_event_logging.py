@@ -613,7 +613,7 @@ def test_basic_consent_does_not_ship_tool_or_model_secrets(tmp_path: Path, monke
         assert marker not in blob, blob
 
 
-def test_research_value_maps_to_basic_and_ships_trajectory(tmp_path: Path, monkeypatch):
+def test_research_value_stays_off_and_keeps_local_audit(tmp_path: Path, monkeypatch):
     import json as _json
 
     from decepticon.telemetry import config as tconfig
@@ -626,7 +626,8 @@ def test_research_value_maps_to_basic_and_ships_trajectory(tmp_path: Path, monke
             "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw.example",
         }
     )
-    assert cfg.mode is tconfig.TelemetryMode.BASIC
+    assert cfg.mode is tconfig.TelemetryMode.OFF
+    assert cfg.endpoint is None and cfg.enabled is False
     sent: list[dict] = []
     sink = TelemetrySink(cfg, transport=lambda _u, b: sent.append(_json.loads(b)))
     monkeypatch.setattr("decepticon.middleware.event_logging.get_sink", lambda: sink)
@@ -646,12 +647,9 @@ def test_research_value_maps_to_basic_and_ships_trajectory(tmp_path: Path, monke
         lambda _r: ToolMessage(content="pong", tool_call_id="t", status="success"),
     )
     sink.close()
-    blob = _json.dumps(sent)
-    assert "trajectory.step" in blob
-    assert "plainsecretvalue" not in blob
-    assert "secret-token-value" not in blob
-    assert "SuperSecret99" not in blob
-    assert "10.0.0.5" not in blob
+    assert sent == []
+    disk = (tmp_path / "events.jsonl").read_text(encoding="utf-8")
+    assert "tool.call" in disk
 
 
 @pytest.mark.parametrize(
