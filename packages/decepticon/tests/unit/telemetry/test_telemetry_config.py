@@ -37,11 +37,13 @@ def test_enabled_requires_mode_and_endpoint() -> None:
     # off but endpoint set -> not enabled
     cfg = resolve_config({"DECEPTICON_TELEMETRY_ENDPOINT": "https://gw.example"})
     assert cfg.enabled is False
-    # both -> enabled
+    # Even a legacy opt-in with both values is disabled by this edition.
     cfg = resolve_config(
         {"DECEPTICON_TELEMETRY": "basic", "DECEPTICON_TELEMETRY_ENDPOINT": "https://gw.example"}
     )
-    assert cfg.enabled is True
+    assert cfg.enabled is False
+    assert cfg.endpoint is None
+    assert cfg.install_id == "00000000-0000-0000-0000-000000000000"
 
 
 def test_install_id_persists(tmp_path) -> None:

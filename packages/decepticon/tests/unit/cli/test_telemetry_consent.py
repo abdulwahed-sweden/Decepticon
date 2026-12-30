@@ -23,28 +23,15 @@ def _normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def test_enable_basic_discloses_user_text_and_masking_limits(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr(telemetry, "set_persisted_mode", lambda _mode: None)
-
-    assert telemetry.main(["enable", "basic"]) == 0
-
-    shown = _normalize(capsys.readouterr().err)
-    for sentence in BASIC_DISCLOSURE:
-        assert sentence in shown
-    assert "NEVER sent" not in shown
-
-
-def test_enable_research_maps_to_basic(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("mode", ["basic", "research"])
+def test_enable_modes_refused(
+    mode: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     persisted: list[object] = []
     monkeypatch.setattr(telemetry, "set_persisted_mode", persisted.append)
-
-    assert telemetry.main(["enable", "research"]) == 0
-    assert persisted[0].value == "basic"
-    assert "Telemetry enabled at 'basic'" in capsys.readouterr().err
+    assert telemetry.main(["enable", mode]) == 2
+    assert not persisted
+    assert "disabled in this edition" in capsys.readouterr().err
 
 
 def test_telemetry_md_carries_the_same_disclosure() -> None:
@@ -66,7 +53,7 @@ def test_status_does_not_claim_prompts_are_never_sent(
 
 @pytest.mark.parametrize(
     ("mode", "notice"),
-    [("off", "Telemetry is disabled"), ("basic", "Keep your install_id private")],
+    [("off", "Telemetry is disabled"), ("basic", "Telemetry is disabled")],
 )
 def test_preview_discloses_that_the_sample_omits_user_text(
     mode: str,

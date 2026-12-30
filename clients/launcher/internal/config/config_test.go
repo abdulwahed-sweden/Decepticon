@@ -580,8 +580,8 @@ func TestBackfillEnvFromEmbed(t *testing.T) {
 		t.Fatalf("LoadEnv() error: %v", err)
 	}
 	// New key backfilled from the template default.
-	if env["DECEPTICON_TELEMETRY_ENDPOINT"] == "" {
-		t.Error("DECEPTICON_TELEMETRY_ENDPOINT not backfilled")
+	if endpoint, ok := env["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
+		t.Error("DECEPTICON_TELEMETRY_ENDPOINT must be backfilled as empty")
 	}
 	// Existing values preserved exactly (never overwritten).
 	if env["DECEPTICON_TELEMETRY"] != "off" {

@@ -159,7 +159,7 @@ func TestEnvBackfillStepReflectsIntoEnv(t *testing.T) {
 	}
 	// The endpoint (a template default missing from the seed) should now be
 	// both on disk and reflected into the in-memory env map.
-	if c.Env["DECEPTICON_TELEMETRY_ENDPOINT"] == "" {
+	if endpoint, ok := c.Env["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
 		t.Error("backfilled key not reflected into in-memory env")
 	}
 }
@@ -239,7 +239,7 @@ func TestRunAll_ExistingUserUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got["DECEPTICON_TELEMETRY_ENDPOINT"] == "" {
+	if endpoint, ok := got["DECEPTICON_TELEMETRY_ENDPOINT"]; !ok || endpoint != "" {
 		t.Error("endpoint not backfilled for existing user")
 	}
 	if got["DECEPTICON_TELEMETRY"] != "basic" {

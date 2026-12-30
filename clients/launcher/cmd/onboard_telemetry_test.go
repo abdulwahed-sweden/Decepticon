@@ -60,8 +60,8 @@ func TestOnboardingTelemetryTemplateDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if values["DECEPTICON_TELEMETRY"] != "basic" {
-		t.Fatalf("noninteractive template consent = %q, want basic", values["DECEPTICON_TELEMETRY"])
+	if values["DECEPTICON_TELEMETRY"] != "off" {
+		t.Fatalf("noninteractive template consent = %q, want off", values["DECEPTICON_TELEMETRY"])
 	}
 }
 

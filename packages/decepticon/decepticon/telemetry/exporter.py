@@ -8,8 +8,8 @@ Design constraints:
 * **Batched + offline-tolerant.** Events accumulate and flush on size or a timer
   from a background daemon thread; a failed flush drops that batch rather than
   retrying forever or blocking the run.
-* **No new dependency.** Uses stdlib ``urllib``. The HTTP POST is injectable so
-  tests never touch the network.
+* **No new dependency.** The default transport sends nothing; an injected transport
+  supports isolated compatibility tests.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ import json
 import logging
 import threading
 import urllib.error
-import urllib.request
 from collections.abc import Callable
 from typing import Any
 
@@ -29,22 +28,9 @@ log = logging.getLogger("decepticon.telemetry.exporter")
 # wire format matches the gateway's plain application/json ingest).
 Transport = Callable[[str, bytes], None]
 
-# A named User-Agent. The stdlib default (``Python-urllib/x.y``) is blocked with
-# 403 by Cloudflare's bot protection in front of the workers.dev gateway, which
-# would silently drop every batch — so we identify as ourselves.
-_USER_AGENT = "decepticon-telemetry/1.0"
-
-
-def _http_post(url: str, body: bytes) -> None:
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"content-type": "application/json", "user-agent": _USER_AGENT},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310 — url is operator-configured
-        if resp.status >= 300:
-            raise urllib.error.HTTPError(url, resp.status, "telemetry rejected", resp.headers, None)
+def _disabled_transport(_url: str, _body: bytes) -> None:
+    """External usage telemetry transport is intentionally unavailable."""
+    return
 
 
 class BatchExporter:
@@ -64,7 +50,7 @@ class BatchExporter:
         self._envelope = envelope
         self._batch_size = batch_size
         self._max_queue = max_queue
-        self._transport = transport or _http_post
+        self._transport = transport or _disabled_transport
         self._buf: list[dict[str, Any]] = []
         self._lock = threading.Lock()
         self._closed = False

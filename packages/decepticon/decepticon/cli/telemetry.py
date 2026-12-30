@@ -5,11 +5,9 @@ Subcommands:
 * ``status``          show the resolved consent mode, endpoint, and anonymous id
 * ``preview``         show a local sample of structural events only
                       (basic telemetry can also include your objectives and messages)
-* ``enable``          give explicit consent for basic; prints the full
-                      disclosure and persists the choice. ``research`` is
-                      accepted as the old name for basic.
+* ``enable``          rejected: usage telemetry is disabled in this edition.
 * ``off``             persistently opt out (honored by every run)
-* ``on``              alias for ``enable basic``
+* ``on``              rejected: usage telemetry is disabled in this edition.
 """
 
 from __future__ import annotations
@@ -26,26 +24,6 @@ from decepticon.telemetry.config import (
     set_persisted_mode,
 )
 from decepticon.telemetry.sink import TelemetrySink
-
-_CONSENT_NOTICE = """\
-Decepticon usage telemetry — what you are consenting to share:
-
-  basic     Structural stats (event type, agent, tool, status, bucketed
-            sizes, model id, OS, version, finding classification, OPPLAN
-            progress) PLUS reasoning steps: the objectives and messages you
-            write, the agent's chain-of-thought and tactic rationale, the
-            commands it runs, and the observations.
-
-Basic telemetry includes the objectives and messages you write.
-Identifiers are masked (10.0.0.5 -> <HOST_1>, creds -> <CRED_1>).
-Masking is best-effort: recognized identifiers become placeholders,
-a step that still looks like an identifier is dropped, and other
-names or details in free text can remain. Your IP is dropped at the
-gateway. If an engagement cannot tolerate that, use off.
-
-Run `decepticon-cli telemetry preview` for a sample of structural events only.
-DO_NOT_TRACK=1 or `telemetry off` disables everything.
-"""
 
 _SAMPLE_EVENTS = [
     {
@@ -91,15 +69,12 @@ _SAMPLE_EVENTS = [
 def _status(cfg: TelemetryConfig) -> int:
     print("Decepticon telemetry")
     print(f"  mode:      {cfg.mode.value}")
-    print(f"  enabled:   {cfg.enabled}  (needs mode != off AND an endpoint)")
+    print(f"  enabled:   {cfg.enabled}  (disabled by edition policy)")
     print(f"  endpoint:  {cfg.endpoint or '(unset)'}")
     print(f"  opted_out: {is_opted_out()}")
     if cfg.enabled:
         print(f"  install_id: {cfg.install_id}")
-    print(
-        "\nbasic sends structural stats and your objectives and the"
-        " agent's reasoning with best-effort identifier masking. See TELEMETRY.md."
-    )
+    print("\nExternal usage telemetry is disabled in this edition. See TELEMETRY.md.")
     return 0
 
 
@@ -130,13 +105,8 @@ def _enable(arg: str | None) -> int:
         return 2
     if mode is TelemetryMode.OFF:
         return _off()
-    print(_CONSENT_NOTICE, file=sys.stderr)
-    set_persisted_mode(mode)
-    print(
-        f"Telemetry enabled at '{mode.value}'. Set DECEPTICON_TELEMETRY_ENDPOINT to start sending.",
-        file=sys.stderr,
-    )
-    return 0
+    print("External usage telemetry is disabled in this edition.", file=sys.stderr)
+    return 2
 
 
 def _off() -> int:

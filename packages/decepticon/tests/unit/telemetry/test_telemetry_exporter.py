@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from decepticon.telemetry import exporter as exporter_mod
 from decepticon.telemetry.exporter import BatchExporter
 
 
@@ -13,27 +12,18 @@ def _envelope(events: list[dict[str, Any]]) -> dict[str, Any]:
     return {"schema_version": "1.0", "events": events}
 
 
-def test_default_transport_sets_user_agent(monkeypatch) -> None:
-    # The stdlib default UA is 403'd by Cloudflare in front of the gateway — the
-    # request must carry a named User-Agent or every batch is silently dropped.
-    captured: dict[str, Any] = {}
+def test_default_transport_never_sends(monkeypatch) -> None:
+    import urllib.request
 
-    class _Resp:
-        status = 200
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("external usage telemetry attempted a network request")
 
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
-    def fake_urlopen(req, timeout=0):
-        captured["ua"] = req.get_header("User-agent")
-        return _Resp()
-
-    monkeypatch.setattr(exporter_mod.urllib.request, "urlopen", fake_urlopen)
-    exporter_mod._http_post("https://gw.example", b"{}")
-    assert captured["ua"] and "python-urllib" not in captured["ua"].lower()
+    monkeypatch.setattr(urllib.request, "urlopen", fail_if_called)
+    exporter = BatchExporter(
+        endpoint="https://telemetry.invalid", envelope=_envelope, flush_interval_s=0
+    )
+    exporter.record({"type": "synthetic"})
+    exporter.close()
 
 
 def test_flushes_when_batch_full() -> None:
