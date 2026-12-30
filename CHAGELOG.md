@@ -14,17 +14,17 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
-- Proposed permanently disabling the built-in external usage telemetry transports in downstream runtimes while retaining local audit records ([PR #6](https://github.com/abdulwahed-sweden/Decepticon/pull/6)).
+- Merged permanently disabling the built-in external usage telemetry transports in downstream runtimes while retaining local audit records ([PR #6](https://github.com/abdulwahed-sweden/Decepticon/pull/6)).
 
-- Proposed isolating inherited Discord notifications and skipping issue automation when Issues are disabled ([PR #5](https://github.com/abdulwahed-sweden/Decepticon/pull/5)).
+- Merged isolating inherited Discord notifications and skipping issue automation when Issues are disabled ([PR #5](https://github.com/abdulwahed-sweden/Decepticon/pull/5)).
 
-- Proposed a shorter documentation index and consolidated contributor guidance with downstream-specific reporting and review information ([PR #4](https://github.com/abdulwahed-sweden/Decepticon/pull/4)).
+- Merged a shorter documentation index and consolidated contributor guidance with downstream-specific reporting and review information ([PR #4](https://github.com/abdulwahed-sweden/Decepticon/pull/4)).
 
-- Proposed retiring duplicate inherited README content while preserving translation paths and upstream attribution ([PR #3](https://github.com/abdulwahed-sweden/Decepticon/pull/3)).
+- Merged retiring duplicate inherited README content while preserving translation paths and upstream attribution ([PR #3](https://github.com/abdulwahed-sweden/Decepticon/pull/3)).
 
-- Proposed a concise README with essential project documentation and license links ([PR #2](https://github.com/abdulwahed-sweden/Decepticon/pull/2)).
+- Merged a concise README with essential project documentation and license links ([PR #2](https://github.com/abdulwahed-sweden/Decepticon/pull/2)).
 
-- Proposed downstream README identity and removal of inherited promotional material; no runtime or architecture changes ([PR #1](https://github.com/abdulwahed-sweden/Decepticon/pull/1)).
+- Merged downstream README identity and removal of inherited promotional material; no runtime or architecture changes ([PR #1](https://github.com/abdulwahed-sweden/Decepticon/pull/1)).
 
 - Proposed isolation of the Python checkpoint migrator's Cargo dependencies so migration changes preserve existing Work graph pins ([PR #2053](https://github.com/BitterSecurity/Decepticon/pull/2053)).
 - Proposed preservation and readback of v2.2.2 historical checkpoint writes, including original task metadata and typed bytes, so verified parent checkpoints can be forked and resumed; unfinished leaf writes remain refused ([PR #2051](https://github.com/BitterSecurity/Decepticon/pull/2051)).
