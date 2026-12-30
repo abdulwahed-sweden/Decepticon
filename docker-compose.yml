@@ -18,15 +18,10 @@ services:
       context: .
       dockerfile: containers/litellm.Dockerfile
     user: "0:0"
-    # #216: parameterize via DECEPTICON_STACK_NAME. Unset → ``decepticon-litellm``
-    # (today's name verbatim). ``DECEPTICON_STACK_NAME=stack2`` →
-    # ``decepticon-stack2-litellm``. The ``${VAR:+-${VAR}}`` form emits the
-    # dash prefix only when the variable is set so the default stays stable.
-    # Using a Decepticon-scoped var instead of COMPOSE_PROJECT_NAME because
-    # Compose auto-populates COMPOSE_PROJECT_NAME from the project directory
-    # (``Decepticon`` → ``decepticon``), which would produce
-    # ``decepticon-decepticon-litellm`` on every default run.
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-litellm
+    # Container names follow the Compose project (``-p``, launcher default
+    # ``decepticon`` or ``decepticon-<DECEPTICON_STACK_NAME>``), so parallel
+    # stacks and test projects never collide: ``<project>-litellm``.
+    container_name: ${COMPOSE_PROJECT_NAME}-litellm
     volumes:
       - ./config/litellm.yaml:/app/config.yaml:ro
       - ${CLAUDE_CREDENTIALS_VOLUME:-/dev/null}:/run/decepticon/claude.credentials.json:ro
@@ -194,7 +189,7 @@ services:
 
   postgres:
     image: postgres:17-alpine
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-postgres
+    container_name: ${COMPOSE_PROJECT_NAME}-postgres
     # Working set is tiny (LiteLLM spend logs, shared_buffers=32MB).
     # Cap so a runaway query can't starve the host; 2g leaves ample headroom.
     mem_limit: 2g
@@ -246,7 +241,7 @@ services:
   # sidecar creates database decepticon_quantum on the same Postgres.
   quantum-db-init:
     image: postgres:17-alpine
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-quantum-db-init
+    container_name: ${COMPOSE_PROJECT_NAME}-quantum-db-init
     environment:
       POSTGRES_USER: decepticon
       POSTGRES_DB: litellm
@@ -298,7 +293,7 @@ services:
     # Pin the patch release: the mutable 5.26 tag currently resolves to
     # 5.26.29, whose JVM exits with SIGBUS during startup on WSL2.
     image: neo4j:5.26.28-community
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-neo4j
+    container_name: ${COMPOSE_PROJECT_NAME}-neo4j
     # heap_max 256m + pagecache 64m + JVM/APOC off-heap ≈ <1g nominal.
     # 2g caps the JVM so a large attack-graph scan can't swap-thrash the host.
     mem_limit: 2g
@@ -393,7 +388,7 @@ services:
         # Opt out of the ~290 MB Exploit-DB corpus the same way:
         #   INSTALL_EXPLOITDB=false docker compose build sandbox
         INSTALL_EXPLOITDB: ${INSTALL_EXPLOITDB:-true}
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-sandbox
+    container_name: ${COMPOSE_PROJECT_NAME}-sandbox
     networks:
       - sandbox-net
     # ──────────────────────────────────────────────────────────────────
@@ -510,7 +505,7 @@ services:
   # two paths must match (named volumes can't satisfy this).
   openshell-gateway-init:
     image: quay.io/ai-openshell/gateway:${OPENSHELL_GATEWAY_TAG:-0.1.12}
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-openshell-init
+    container_name: ${COMPOSE_PROJECT_NAME}-openshell-init
     # One-shot: generate the sandbox JWT signing keys (idempotent; kept if present).
     command: ["generate-certs", "--output-dir", "${OPENSHELL_DATA_DIR:-/var/lib/openshell}/tls"]
     user: "${OPENSHELL_GATEWAY_USER:-0}"
@@ -529,7 +524,7 @@ services:
 
   openshell-gateway:
     image: quay.io/ai-openshell/gateway:${OPENSHELL_GATEWAY_TAG:-0.1.12}
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-openshell-gateway
+    container_name: ${COMPOSE_PROJECT_NAME}-openshell-gateway
     depends_on:
       openshell-gateway-init:
         condition: service_completed_successfully
@@ -581,7 +576,7 @@ services:
       dockerfile: containers/rea.Dockerfile
     image: ghcr.io/bittersecurity/decepticon-rea:${DECEPTICON_VERSION:-latest}
     platform: linux/amd64
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-rea-mcp
+    container_name: ${COMPOSE_PROJECT_NAME}-rea-mcp
     volumes:
       - ${DECEPTICON_ENGAGEMENT_WORKSPACE:-${DECEPTICON_HOME:-~/.decepticon}/workspace}:/workspace
     networks:
@@ -603,7 +598,7 @@ services:
     build:
       context: .
       dockerfile: containers/quantum-agent.Dockerfile
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-langgraph
+    container_name: ${COMPOSE_PROJECT_NAME}-langgraph
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -767,7 +762,7 @@ services:
       dockerfile: containers/cli.Dockerfile
       args:
         VERSION: ${VERSION:-0.0.0}
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-cli
+    container_name: ${COMPOSE_PROJECT_NAME}-cli
     stdin_open: true
     tty: true
     # `/blue` slash command: the CLI shells out to `docker compose` for the
@@ -827,7 +822,7 @@ services:
     build:
       context: .
       dockerfile: containers/c2-sliver.Dockerfile
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-c2-sliver
+    container_name: ${COMPOSE_PROJECT_NAME}-c2-sliver
     networks:
       - sandbox-net
     cap_add:
@@ -847,7 +842,7 @@ services:
   #
   # jaeger:
   #   image: jaegertracing/all-in-one:1.60
-  #   container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-jaeger
+  #   container_name: ${COMPOSE_PROJECT_NAME}-jaeger
   #   environment:
   #     - COLLECTOR_OTLP_ENABLED=true
   #   ports:
@@ -866,7 +861,7 @@ services:
     build:
       context: .
       dockerfile: containers/skillogy.Dockerfile
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-skillogy
+    container_name: ${COMPOSE_PROJECT_NAME}-skillogy
     depends_on:
       neo4j:
         condition: service_healthy
@@ -924,7 +919,7 @@ services:
   # volume, so users do not have to delete data after BHCE is added.
   bhce-postgres-init:
     image: postgres:17-alpine
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-bhce-postgres-init
+    container_name: ${COMPOSE_PROJECT_NAME}-bhce-postgres-init
     environment:
       POSTGRES_USER: decepticon
       POSTGRES_DB: litellm
@@ -1046,7 +1041,7 @@ services:
       - ad
   bhce-neo4j:
     image: neo4j:4.4.48-community
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-bhce-neo4j
+    container_name: ${COMPOSE_PROJECT_NAME}-bhce-neo4j
     environment:
       NEO4J_AUTH: neo4j/${BHCE_NEO4J_PASSWORD:?BHCE_NEO4J_PASSWORD is required - set it in .env (decepticon onboard generates installation secrets)}
       NEO4J_dbms_allow__upgrade: "true"
@@ -1077,7 +1072,7 @@ services:
     # against https://github.com/SpecterOps/BloodHound/releases/tag/v9.2.2
     # when bumping; tags are immutable on Hub but `edge` is not.
     image: docker.io/specterops/bloodhound:${BHCE_TAG:-sha-1a7b3df18a836051643ea3dcb777d20abdb469de}
-    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-bhce
+    container_name: ${COMPOSE_PROJECT_NAME}-bhce
     environment:
       # Cypher policy: keep the v9.2.2 defaults — complexity limit on,
       # mutations disabled.  Flip via env if a red-team scenario

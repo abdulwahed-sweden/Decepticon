@@ -153,14 +153,18 @@ const ComposeProjectEnv = "DECEPTICON_COMPOSE_PROJECT"
 // ComposeCommandEnv guarantee the launcher and the opscontrol daemon
 // agree on the same project.
 func ComposeProjectName() string {
+	return ComposeProjectNameFor(StackName())
+}
+
+// ComposeProjectNameFor applies the same rules for an explicit stack name.
+func ComposeProjectNameFor(stack string) string {
 	if v := strings.TrimSpace(os.Getenv(ComposeProjectEnv)); v != "" {
 		return v
 	}
-	suffix := StackName()
-	if suffix == "" {
+	if stack = strings.TrimSpace(stack); stack == "" {
 		return "decepticon"
 	}
-	return "decepticon-" + suffix
+	return "decepticon-" + stack
 }
 
 // ComposeCommandEnv returns the environment every docker compose call

@@ -152,19 +152,13 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-// ContainerName builds the docker container name for a Decepticon
-// service, mirroring the “${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}“
-// template used by docker-compose.yml (#216). Unset/empty → today's
-// “decepticon-<svc>“ name verbatim; “stack2“ → “decepticon-stack2-<svc>“.
-// Keeps the Go launcher and YAML naming convention in lockstep so
-// “docker exec“/“logs“/“stop“ resolve the right container in
-// dual-stack runs.
+// ContainerName builds the docker container name for a service, mirroring
+// the “${COMPOSE_PROJECT_NAME}-<svc>“ template in docker-compose.yml. The
+// project comes from infracontrol.ComposeProjectName, the same value passed
+// to Compose with -p, so “docker exec“/“logs“/“stop“ resolve the right
+// container in parallel stacks.
 func ContainerName(svc string) string {
-	stack := strings.TrimSpace(os.Getenv("DECEPTICON_STACK_NAME"))
-	if stack == "" {
-		return "decepticon-" + svc
-	}
-	return "decepticon-" + stack + "-" + svc
+	return infracontrol.ComposeProjectName() + "-" + svc
 }
 
 // readVersion returns the installed version from $DECEPTICON_HOME/.version,
@@ -405,11 +399,7 @@ func (c *Compose) RemoveOrphanedCLI() {
 	// Anchor the filter to the stack naming convention used by ContainerName
 	// so we don't accidentally match unrelated containers. Use the detected
 	// runtime binary (docker / podman / nerdctl) and its env.
-	stack := strings.TrimSpace(os.Getenv("DECEPTICON_STACK_NAME"))
-	prefix := "decepticon"
-	if stack != "" {
-		prefix = "decepticon-" + stack
-	}
+	prefix := infracontrol.ComposeProjectName()
 	ps := exec.Command(c.Runtime.ContainerBin(), "ps", "-aq", "--filter", fmt.Sprintf("name=^%s-cli", prefix))
 	env, err := c.composeEnv()
 	if err != nil {
