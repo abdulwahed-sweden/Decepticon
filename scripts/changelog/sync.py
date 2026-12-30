@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 UPSTREAM_REPO = "BitterSecurity/Decepticon"
-DEFAULT_REPO = "abdulwahed-sweden/Decepticon"
+DEFAULT_REPO = "abdulwahed-sweden/Hirbaa"
+# Earlier names of a renamed repository. Existing entries keep their original links.
+FORMER_NAMES = {DEFAULT_REPO: ("abdulwahed-sweden/Decepticon",)}
 UPSTREAM_BASELINE = "2026-12-15T07:45:51Z"  # #1357, original upstream tracking start
 HEADING = "## [Unreleased]"
 MECHANICAL_SYNC = re.compile(r"^docs\(changelog\): sync(?:\s|$)", re.I)
@@ -32,7 +34,8 @@ class Changes(NamedTuple):
 def repository_pattern(repo: str) -> re.Pattern[str]:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("expected owner/repository")
-    return re.compile(rf"\[PR #(\d+)\]\(https://github\.com/{re.escape(repo)}/pull/\1\)")
+    names = "|".join(re.escape(name) for name in (repo, *FORMER_NAMES.get(repo, ())))
+    return re.compile(rf"\[PR #(\d+)\]\(https://github\.com/(?:{names})/pull/\1\)")
 
 
 def merged_prs(repo: str) -> list[dict[str, Any]]:
