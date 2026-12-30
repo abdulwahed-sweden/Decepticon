@@ -249,6 +249,24 @@ def test_downstream_pr_numbers_do_not_collide_with_upstream_history():
     assert sync.generate(changes.text, rows) == (changes.text, [], [])
 
 
+def test_renamed_repository_keeps_entries_under_former_name():
+    former = sync.FORMER_NAMES[sync.DEFAULT_REPO][0]
+    original = (
+        "## [Unreleased]\n\n"
+        f"- Proposed renamed ([PR #10](https://github.com/{former}/pull/10)).\n"
+        f"- Merged earlier ([PR #9](https://github.com/{former}/pull/9)).\n"
+        "- Proposed upstream ([PR #11](https://github.com/BitterSecurity/Decepticon/pull/11)).\n"
+    )
+    rows = [row(number, repo=sync.DEFAULT_REPO) for number in (9, 10, 11, 12)]
+    changes = sync.generate(original, rows)
+    assert changes.corrected == [10]
+    assert changes.added == [12, 11]
+    assert f"- Merged renamed ([PR #10](https://github.com/{former}/pull/10))." in changes.text
+    assert f"https://github.com/{sync.DEFAULT_REPO}/pull/12" in changes.text
+    assert "BitterSecurity/Decepticon/pull/11)).\n" in changes.text
+    assert sync.generate(changes.text, rows) == (changes.text, [], [])
+
+
 def test_downstream_rejects_mismatched_metadata_before_status_correction():
     repo = sync.DEFAULT_REPO
     original = f"## [Unreleased]\n\n- Proposed work ([PR #7](https://github.com/{repo}/pull/7)).\n"
