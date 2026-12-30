@@ -29,7 +29,7 @@ func TestMCPHelperProcess(t *testing.T) {
 	}
 	args := os.Args[separator+1:]
 	want := []string{
-		"-p", "decepticon", "-f", "/test/docker-compose.yml",
+		"-p", "hirbaa", "-f", "/test/docker-compose.yml",
 		"--env-file", "/test/.env", "exec", "-T", "-e",
 		"DECEPTICON_SKIP_BOOT=1", "langgraph", "decepticon-mcp",
 		"--transport", "stdio",
@@ -147,15 +147,15 @@ func TestBaseArgs(t *testing.T) {
 		EnvFile:     "/test/.env",
 	}
 	args := c.baseArgs()
-	// Expected shape: ["compose", "-p", "decepticon", "-f",
+	// Expected shape: ["compose", "-p", "hirbaa", "-f",
 	//                  "/test/docker-compose.yml", "--env-file", "/test/.env"]
-	// `-p decepticon` is explicit so the launcher and the opscontrol
+	// `-p hirbaa` is explicit so the launcher and the opscontrol
 	// daemon both target the same compose project; otherwise the
 	// daemon's no-`-p` default ("decepticon" via dir basename) drifts
 	// the moment any caller passes `-p X` themselves.
 	want := []string{
 		"compose",
-		"-p", "decepticon",
+		"-p", "hirbaa",
 		"-f", "/test/docker-compose.yml",
 		"--env-file", "/test/.env",
 	}
@@ -177,8 +177,8 @@ func TestBaseArgs_StackNameOverridesProjectName(t *testing.T) {
 		EnvFile:     "/test/.env",
 	}
 	args := c.baseArgs()
-	if args[2] != "decepticon-stack2" {
-		t.Errorf("expected -p decepticon-stack2 for DECEPTICON_STACK_NAME=stack2; got args=%v", args)
+	if args[2] != "hirbaa-stack2" {
+		t.Errorf("expected -p hirbaa-stack2 for DECEPTICON_STACK_NAME=stack2; got args=%v", args)
 	}
 }
 
@@ -241,8 +241,8 @@ func TestBaseArgs_UserOverride(t *testing.T) {
 
 func TestContainerNameFollowsComposeProject(t *testing.T) {
 	for _, tc := range []struct{ stack, project, want string }{
-		{"", "", "decepticon-litellm"},
-		{"stack2", "", "decepticon-stack2-litellm"},
+		{"", "", "hirbaa-litellm"},
+		{"stack2", "", "hirbaa-stack2-litellm"},
 		{"stack2", "hirbaa-smoke", "hirbaa-smoke-litellm"},
 	} {
 		t.Setenv("DECEPTICON_STACK_NAME", tc.stack)

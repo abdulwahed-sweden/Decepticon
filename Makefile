@@ -38,7 +38,7 @@ LAUNCHER_BIN  := clients/launcher/bin/decepticon
 define CLEAN_LAUNCHER_STACK
 	@stack="$${DECEPTICON_STACK_NAME:-}"; project="$${DECEPTICON_COMPOSE_PROJECT:-}"; \
 	case "$$stack" in *[!a-z0-9-]* ) echo "invalid DECEPTICON_STACK_NAME: $$stack" >&2; exit 2;; esac; \
-	if [ -z "$$project" ]; then project="decepticon$${stack:+-$$stack}"; fi; \
+	if [ -z "$$project" ]; then project="hirbaa$${stack:+-$$stack}"; fi; \
 	case "$$project" in ""|[!a-z0-9]*|*[!a-z0-9_-]* ) echo "invalid DECEPTICON_COMPOSE_PROJECT: $$project" >&2; exit 2;; esac; \
 	docker compose -p "$$project" $(PROFILES_ALL) down --volumes --remove-orphans 2>/dev/null; true
 endef

@@ -240,8 +240,12 @@ func migrateLegacyCredentials(env map[string]string) error {
 }
 
 func migrationCompletionPath(home string) string {
-	project := sha256.Sum256([]byte(infracontrol.ComposeProjectName()))
-	return filepath.Join(home, fmt.Sprintf(".credential-migration-%x.complete", project[:8]))
+	return credentialMigrationMarker(home, infracontrol.ComposeProjectName())
+}
+
+func credentialMigrationMarker(home, project string) string {
+	sum := sha256.Sum256([]byte(project))
+	return filepath.Join(home, fmt.Sprintf(".credential-migration-%x.complete", sum[:8]))
 }
 
 func migrateLegacyCredentialsWith(env map[string]string, db credentialDatabaseOps) error {

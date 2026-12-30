@@ -128,7 +128,7 @@ class SandboxKernel:
 
     def __init__(
         self,
-        container_name: str = "decepticon-sandbox",
+        container_name: str = "hirbaa-sandbox",
         default_timeout: int = 120,
         workspace_path: str = "/workspace",
         exec_prefix: list[str] | None = None,

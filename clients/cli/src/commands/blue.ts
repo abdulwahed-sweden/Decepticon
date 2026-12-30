@@ -101,7 +101,7 @@ function composeArgs(logsOverlay = false, engagementOverlay = engagementProjectS
   const file = process.env.BLUE_SENSOR_COMPOSE_FILE ?? "/app/blue-sensor/compose.runtime.yaml";
   const logsFile = process.env.BLUE_SENSOR_LOGS_COMPOSE_FILE ?? "/app/blue-sensor/compose.logs.yaml";
   const engagementFile = process.env.BLUE_SENSOR_ENGAGEMENT_COMPOSE_FILE ?? "/app/blue-sensor/compose.engagement.yaml";
-  const project = process.env.DECEPTICON_COMPOSE_PROJECT ?? "decepticon";
+  const project = process.env.DECEPTICON_COMPOSE_PROJECT ?? "hirbaa";
   const envFile = process.env.DECEPTICON_COMPOSE_ENV_FILE;
   return ["compose", "-f", file, ...(logsOverlay ? ["-f", logsFile] : []),
     ...(engagementOverlay ? ["-f", engagementFile] : []),
@@ -342,7 +342,7 @@ export async function blueUp(args: string, context: CommandContext): Promise<voi
   const logDir = explicit?.logDir ?? engagementEnv.BLUE_TARGET_LOG_DIR;
   if (!upstream) throw new Error("No target upstream resolved from the engagement Blue config.");
   const gateway = await hostGatewayIp();
-  const project = process.env.DECEPTICON_COMPOSE_PROJECT ?? "decepticon";
+  const project = process.env.DECEPTICON_COMPOSE_PROJECT ?? "hirbaa";
   context.addSystemEvent(`Starting Blue sensor for ${upstream}${label && hasConfig ? ` (engagement ${label})` : ""}…`);
   await runCompose(["up", "-d", "--build", "--wait", "--wait-timeout", "600"], {
     ...process.env,

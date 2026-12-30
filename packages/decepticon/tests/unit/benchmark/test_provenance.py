@@ -149,7 +149,7 @@ def test_capture_declared_model_assignments_uses_explicit_priority_and_role_over
     assert seen["argv"] == [
         "docker",
         "exec",
-        "decepticon-langgraph",
+        "hirbaa-langgraph",
         "decepticon-quantum-server",
         "provenance",
     ]
@@ -185,7 +185,7 @@ def test_capture_declared_model_assignments_keeps_stack_container_name(
 
     capture_declared_model_assignments()
 
-    assert seen["argv"][2] == "decepticon-bench-langgraph"
+    assert seen["argv"][2] == "hirbaa-bench-langgraph"
 
 
 def test_capture_declared_model_assignments_requires_explicit_priority(
@@ -412,3 +412,14 @@ def test_build_run_provenance_wires_runtime_inputs_into_reproducibility_record(
     assert provenance.model_assignments["decepticon"][0] == "auth/gpt-5.3-codex"
     assert provenance.container_images == {"langgraph:stable": "sha256:" + "a" * 64}
     assert "provider-definition" in provenance.artifact_hashes
+
+
+def test_stack_container_follows_an_explicit_compose_project(monkeypatch) -> None:
+    from benchmark.provenance import stack_container
+
+    monkeypatch.setenv("DECEPTICON_STACK_NAME", "bench")
+    monkeypatch.setenv("DECEPTICON_COMPOSE_PROJECT", "lab")
+    assert stack_container("sandbox") == "lab-sandbox"
+    monkeypatch.delenv("DECEPTICON_COMPOSE_PROJECT")
+    monkeypatch.delenv("DECEPTICON_STACK_NAME")
+    assert stack_container("sandbox") == "hirbaa-sandbox"
