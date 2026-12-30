@@ -219,11 +219,7 @@ func inspectDoctorShareService(ctx context.Context, rt containerruntime.Runtime,
 	case "starting", "healthy", "unhealthy":
 		result.Health = inspected.State.Health.Status
 	}
-	repoService := service
-	if service == "time-window-resumer" {
-		repoService = "langgraph"
-	}
-	repository := "ghcr.io/bittersecurity/decepticon-" + repoService
+	repository := "hirbaa/" + imageComponent(service)
 	if tag, ok := strings.CutPrefix(inspected.ImageRef, repository+":"); ok && shareVersion(tag) != "unknown" {
 		result.ImageRelease = tag
 		if installed := shareVersion(version); installed != "unknown" {
@@ -248,6 +244,17 @@ func inspectDoctorShareService(ctx context.Context, rt containerruntime.Runtime,
 		result.MemoryLimitBytes = memory
 	}
 	return result
+}
+
+// imageComponent maps a Compose service to its Hirbaa image repository name.
+func imageComponent(service string) string {
+	switch service {
+	case "langgraph", "time-window-resumer":
+		return "quantum-agent"
+	case "rea-mcp":
+		return "rea"
+	}
+	return service
 }
 
 func inspectDoctorShareImage(ctx context.Context, rt containerruntime.Runtime, id, repository string) (string, string) {

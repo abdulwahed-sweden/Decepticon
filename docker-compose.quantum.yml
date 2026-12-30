@@ -33,7 +33,9 @@ services:
       - decepticon-net
 
   langgraph:
-    image: decepticon-quantum-agent:local
+    image: hirbaa/quantum-agent:local
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/quantum-agent.Dockerfile
@@ -145,7 +147,9 @@ services:
       start_period: ${DECEPTICON_STARTUP_TIMEOUT_SECONDS:-600}s
 
   time-window-resumer:
-    image: decepticon-quantum-agent:local
+    image: hirbaa/quantum-agent:local
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     entrypoint: ["decepticon-time-window-resume"]
     command: ["--watch", "--url", "http://langgraph:2024"]
     user: ${DECEPTICON_QUANTUM_UID:?set the host UID}:${DECEPTICON_QUANTUM_GID:?set the host GID}

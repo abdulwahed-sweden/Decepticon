@@ -78,6 +78,10 @@ def execution_kind(image: object, command: object) -> str:
     return "unknown"
 
 
+# Quantum runtime image names: current Hirbaa name and the inherited one.
+QUANTUM_IMAGES = ("hirbaa/quantum-agent", "decepticon-quantum-agent")
+
+
 def token_basename(token: str) -> str:
     return token.rsplit("/", 1)[-1]
 
@@ -95,7 +99,9 @@ def resumer_uses_python(tokens: list[str]) -> bool:
 def resumer_is_quantum(image: object, command: object, entrypoint: object = None) -> bool:
     image_text = text_of(image).lower()
     tokens = [token.lower() for token in command_tokens(entrypoint) + command_tokens(command)]
-    if "decepticon-langgraph" in image_text or "decepticon-quantum-agent" not in image_text:
+    if "decepticon-langgraph" in image_text or not any(
+        name in image_text for name in QUANTUM_IMAGES
+    ):
         return False
     if resumer_uses_python(tokens):
         return False

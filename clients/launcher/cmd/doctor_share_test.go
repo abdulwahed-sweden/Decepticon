@@ -152,8 +152,8 @@ esac
 	oldVersion := version
 	version = "2.2.2"
 	t.Cleanup(func() { version = oldVersion })
-	t.Setenv("DOCTOR_SHARE_IMAGE_FIXTURE", `{"architecture":"arm64","digests":["private.example/image@sha256:`+imageID+`","ghcr.io/bittersecurity/decepticon-langgraph@sha256:`+digest+`"]}`)
-	t.Setenv("DOCTOR_SHARE_FIXTURE", `{"project":"support-fixture","image":"`+imageID+`","image_ref":"ghcr.io/bittersecurity/decepticon-langgraph:2.2.1","memory":2147483648,"state":{"Status":"exited","OOMKilled":true,"ExitCode":137,"Health":{"Status":"unhealthy","Log":[{"Output":"private token"}]}}}`)
+	t.Setenv("DOCTOR_SHARE_IMAGE_FIXTURE", `{"architecture":"arm64","digests":["private.example/image@sha256:`+imageID+`","hirbaa/quantum-agent@sha256:`+digest+`"]}`)
+	t.Setenv("DOCTOR_SHARE_FIXTURE", `{"project":"support-fixture","image":"`+imageID+`","image_ref":"hirbaa/quantum-agent:2.2.1","memory":2147483648,"state":{"Status":"exited","OOMKilled":true,"ExitCode":137,"Health":{"Status":"unhealthy","Log":[{"Output":"private token"}]}}}`)
 	got := inspectDoctorShareService(context.Background(), rt, "langgraph")
 	if got.State != "exited" || got.Health != "unhealthy" || got.ImageID != "sha256:"+imageID ||
 		got.ImageDigest != "sha256:"+digest || got.Architecture != "arm64" ||
