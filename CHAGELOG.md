@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed repository-scoped changelog synchronization so downstream PR numbers cannot change inherited upstream history ([PR #8](https://github.com/abdulwahed-sweden/Decepticon/pull/8)).
+
 - Merged permanently disabling the built-in external usage telemetry transports in downstream runtimes while retaining local audit records ([PR #6](https://github.com/abdulwahed-sweden/Decepticon/pull/6)).
 
 - Merged isolating inherited Discord notifications and skipping issue automation when Issues are disabled ([PR #5](https://github.com/abdulwahed-sweden/Decepticon/pull/5)).
