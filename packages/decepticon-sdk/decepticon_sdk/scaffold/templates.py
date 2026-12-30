@@ -172,7 +172,7 @@ via the ``{entry_point_group}`` entry-point group.
 ## Test
 
 ```bash
-pip install decepticon-sdk[testing]
+pip install hirbaa-sdk[testing]
 pytest
 ```
 
@@ -232,7 +232,7 @@ license = {{ text = "Apache-2.0" }}
 requires-python = ">=3.13"
 
 dependencies = [
-    "decepticon-sdk",
+    "hirbaa-sdk",
 ]
 
 [project.entry-points."{group}"]

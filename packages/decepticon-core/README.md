@@ -13,7 +13,7 @@ Stable surface for plugin authors and downstream commercial layers
 ## Install
 
 ```bash
-pip install decepticon-core
+pip install hirbaa-core
 ```
 
 Most consumers should install `decepticon` (which depends on this) or

@@ -234,6 +234,6 @@ def _detect_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("decepticon")
+        return version("hirbaa")
     except Exception:  # noqa: BLE001 — version is best-effort, never fatal
         return "0.0.0"

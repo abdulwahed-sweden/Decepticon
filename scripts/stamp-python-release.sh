@@ -9,8 +9,8 @@ sed -i 's/^version = "[^"]*"/version = "'"$version"'"/' \
     packages/decepticon-core/pyproject.toml \
     packages/decepticon/pyproject.toml \
     packages/decepticon-sdk/pyproject.toml
-sed -i 's/"decepticon-core"/"decepticon-core=='"$version"'"/' \
+sed -i 's/"hirbaa-core"/"hirbaa-core=='"$version"'"/' \
     packages/decepticon/pyproject.toml \
     packages/decepticon-sdk/pyproject.toml
-sed -i 's/"decepticon"/"decepticon=='"$version"'"/' \
+sed -i 's/"hirbaa"/"hirbaa=='"$version"'"/' \
     packages/decepticon-sdk/pyproject.toml

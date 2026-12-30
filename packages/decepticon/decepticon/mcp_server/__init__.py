@@ -5,7 +5,7 @@ engagement, and pull findings — over the Model Context Protocol so external
 agent runtimes such as OpenClaw and Hermes can drive Decepticon as a tool.
 
 The server SDK (``mcp``) is an optional dependency: install with
-``pip install 'decepticon[mcp]'``. Importing this package is safe without it;
+``pip install 'hirbaa[mcp]'``. Importing this package is safe without it;
 only :func:`main` and :func:`decepticon.mcp_server.server.build_server`
 require the SDK.
 """

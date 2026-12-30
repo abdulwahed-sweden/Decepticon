@@ -1,13 +1,14 @@
 [project]
-name = "decepticon-sdk"
+name = "hirbaa-sdk"
 version = "0.0.0"
-description = "Decepticon plugin author SDK: protocols, fixtures, scaffolding"
+description = "Hirbaa plugin author SDK (based on Decepticon): protocols, fixtures, scaffolding"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.13"
 
 authors = [
-    { name = "Decepticon Team" }
+    { name = "Abdulwahed Mansour" },
+    { name = "Decepticon Team" },
 ]
 
 keywords = [
@@ -26,7 +27,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "decepticon-core",
+    "hirbaa-core",
     # Modern typer (>=0.12) bundles rich + shellingham by default and
     # dropped the ``[all]`` extra; depending on ``typer[all]`` only emits
     # a "no extra named all" warning at install time.
@@ -38,12 +39,12 @@ dependencies = [
 # ``decepticon_sdk.testing`` but require pytest-asyncio at runtime.
 testing = ["pytest>=8.0.0", "pytest-asyncio>=0.23.0"]
 # Live fixtures that wrap a real (mocked) framework instance pull the
-# framework in as an opt-in extra — keeps `pip install decepticon-sdk`
+# framework in as an opt-in extra — keeps `pip install hirbaa-sdk`
 # lean for the pure-protocols path.
-fixtures = ["decepticon"]
+fixtures = ["hirbaa"]
 # ``decepticon_sdk.host`` re-exports framework runtime integration for hosts
 # that run agents in-process (sandbox routing, agent assembly, state channels).
-host = ["decepticon"]
+host = ["hirbaa"]
 
 [project.scripts]
 # ``decepticon-sdk plugin new --kind=... --name=... --path=...`` —
@@ -53,8 +54,8 @@ host = ["decepticon"]
 decepticon-sdk = "decepticon_sdk.scaffold.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/BitterSecurity/Decepticon"
-Repository = "https://github.com/BitterSecurity/Decepticon"
+Homepage = "https://github.com/abdulwahed-sweden/Hirbaa"
+Repository = "https://github.com/abdulwahed-sweden/Hirbaa"
 
 [build-system]
 requires = ["hatchling"]

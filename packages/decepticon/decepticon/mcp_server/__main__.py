@@ -15,7 +15,7 @@ from decepticon.mcp_server.config import ServerConfig, load_config
 
 _INSTALL_HINT = (
     "decepticon-mcp requires the optional 'mcp' dependency. "
-    "Install it with:  pip install 'decepticon[mcp]'"
+    "Install it with:  pip install 'hirbaa[mcp]'"
 )
 
 

@@ -25,7 +25,7 @@ ASSETS = (
         for arch in ("amd64", "arm64")
     ),
 )
-PROJECTS = ("decepticon-core", "decepticon", "decepticon-sdk")
+PROJECTS = ("hirbaa-core", "hirbaa", "hirbaa-sdk")
 
 # The real Bash talks to these local stand-ins, never to hosted services.
 REMOTE = r"""#!/usr/bin/env python3
@@ -220,7 +220,7 @@ class ReleaseCandidateTests(unittest.TestCase):
 
     def test_changed_wheel_fails_before_pypi(self) -> None:
         self.stage()
-        (self.dist / "decepticon-2.2.3-py3-none-any.whl").write_text("different")
+        (self.dist / "hirbaa-2.2.3-py3-none-any.whl").write_text("different")
         result = self.run_shell(str(SCRIPT), "verify", success=False)
         self.assertIn("Live artifacts differ", result.stderr)
 
@@ -247,7 +247,7 @@ class ReleaseCandidateTests(unittest.TestCase):
 
     def test_only_approved_pypi_files_can_be_uploaded_or_promoted(self) -> None:
         self.stage()
-        distribution = self.cwd / "decepticon-sdk.json"
+        distribution = self.cwd / "hirbaa-sdk.json"
         original = json.loads(distribution.read_text())
         distribution.unlink()
         self.run_shell(str(SCRIPT), "verify")
@@ -264,7 +264,7 @@ class ReleaseCandidateTests(unittest.TestCase):
                 else:
                     uploaded["urls"].append(
                         {
-                            "filename": "decepticon_sdk-2.2.3-py3-none-manylinux_x86_64.whl",
+                            "filename": "hirbaa_sdk-2.2.3-py3-none-manylinux_x86_64.whl",
                             "digests": {"sha256": "b" * 64},
                             "yanked": False,
                         }

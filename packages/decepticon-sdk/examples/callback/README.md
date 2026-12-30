@@ -15,7 +15,7 @@ via the ``decepticon.callbacks`` entry-point group.
 ## Test
 
 ```bash
-pip install decepticon-sdk[testing]
+pip install hirbaa-sdk[testing]
 pytest
 ```
 

@@ -13,12 +13,12 @@ See the umbrella [`README.md`](../../README.md) and the design spec at
 ## Install
 
 ```bash
-pip install decepticon-sdk
+pip install hirbaa-sdk
 ```
 
 For test fixtures and scaffolding:
 
 ```bash
-pip install "decepticon-sdk[testing]"      # FakeBackend / FakeLLM
-pip install "decepticon-sdk[fixtures]"     # live framework-backed fixtures
+pip install "hirbaa-sdk[testing]"      # FakeBackend / FakeLLM
+pip install "hirbaa-sdk[fixtures]"     # live framework-backed fixtures
 ```
