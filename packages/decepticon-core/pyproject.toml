@@ -1,16 +1,17 @@
 [project]
-name = "decepticon-core"
+name = "hirbaa-core"
 # Sentinel — replaced with the git tag at build time, in lockstep with the
 # rest of the workspace. See containers/langgraph.Dockerfile and the
 # release workflow.
 version = "0.0.0"
-description = "Decepticon contract layer: pure types, protocols, plugin contracts, registry primitives"
+description = "Hirbaa contract layer (based on Decepticon): pure types, protocols, plugin contracts, registry primitives"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.13"
 
 authors = [
-    { name = "Decepticon Team" }
+    { name = "Abdulwahed Mansour" },
+    { name = "Decepticon Team" },
 ]
 
 keywords = [
@@ -40,8 +41,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/BitterSecurity/Decepticon"
-Repository = "https://github.com/BitterSecurity/Decepticon"
+Homepage = "https://github.com/abdulwahed-sweden/Hirbaa"
+Repository = "https://github.com/abdulwahed-sweden/Hirbaa"
 
 [build-system]
 requires = ["hatchling"]

@@ -13,7 +13,7 @@ for the rationale behind the core/framework/sdk split.
 ## Install
 
 ```bash
-pip install decepticon
+pip install hirbaa
 ```
 
 Plugin authors should depend on `decepticon-sdk` instead.

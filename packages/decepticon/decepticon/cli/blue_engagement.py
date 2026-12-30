@@ -22,7 +22,7 @@ def _bluecell():
     except ImportError as exc:  # pragma: no cover - install-shape dependent
         raise RuntimeError(
             "Blue engagement configuration requires the AutoBot package. "
-            "Install it with: pip install decepticon[blue]  (or install "
+            "Install it with: pip install hirbaa[blue]  (or install "
             "autobot from the BitterSecurity/AutoBot repository)"
         ) from exc
     return bc

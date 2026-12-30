@@ -1,17 +1,18 @@
 [project]
-name = "decepticon"
+name = "hirbaa"
 # Sentinel — replaced with the git tag at Docker build time via ARG VERSION
 # in containers/langgraph.Dockerfile. Source-tree value is intentionally
 # stable (not bumped per release) so contributors never need a manual
 # version commit before tagging.
 version = "0.0.0"
-description = "AI-powered autonomous red team testing framework"
+description = "Hirbaa AI-powered autonomous red team testing framework (based on Decepticon)"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.13"
 
 authors = [
-    { name = "Decepticon Team" }
+    { name = "Abdulwahed Mansour" },
+    { name = "Decepticon Team" },
 ]
 
 keywords = [
@@ -36,7 +37,7 @@ dependencies = [
     # redesign — see docs/superpowers/specs/2026-05-23-core-framework-sdk-split-design.md).
     # Workspace-resolved to the in-tree packages/decepticon-core/ during
     # dev; pinned to the same version as decepticon at release time.
-    "decepticon-core",
+    "hirbaa-core",
     # Core
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
@@ -97,7 +98,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Heavy / feature-specific deps kept out of the base install so
-# `pip install decepticon` stays lean for library consumers. The neo4j
+# `pip install hirbaa` stays lean for library consumers. The neo4j
 # driver is imported lazily inside ``KGStore.__init__``
 # (decepticon/middleware/kg_internal/store.py), so the base install
 # imports and runs everything except the KG graph tools.
@@ -121,7 +122,7 @@ blue = ["bs-autobot>=0.1.1"]
 # sandbox lifecycle. Without it the openshell provider stays unavailable.
 # Pin the SDK to the gateway's qualified release. The compose stack uses 0.1.11.
 openshell = ["openshell==0.1.11"]
-all = ["decepticon[neo4j,telemetry,mcp,blue,openshell]"]
+all = ["hirbaa[neo4j,telemetry,mcp,blue,openshell]"]
 
 [project.scripts]
 decepticon-cli = "decepticon.cli.__main__:main"
@@ -205,8 +206,8 @@ exploiter = "decepticon.agents.plugins.exploiter:SUBAGENT_SPEC"
 mitre_lookup = "decepticon.tools.mitre:get_mitre_tools"
 
 [project.urls]
-Homepage = "https://github.com/BitterSecurity/Decepticon"
-Repository = "https://github.com/BitterSecurity/Decepticon"
+Homepage = "https://github.com/abdulwahed-sweden/Hirbaa"
+Repository = "https://github.com/abdulwahed-sweden/Hirbaa"
 
 [build-system]
 requires = ["hatchling"]

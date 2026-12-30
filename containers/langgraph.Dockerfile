@@ -20,7 +20,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /usr/local/bin/uv
 # 2026-05-23-core-framework-sdk-split-design.md) relocates the source
 # tree from decepticon/ at the repo root to packages/decepticon/decepticon/.
 # COPY pulls the whole packages/ tree so the workspace resolver finds
-# all three members (decepticon-core, decepticon, decepticon-sdk).
+# all three members (hirbaa-core, hirbaa, hirbaa-sdk).
 COPY pyproject.toml langgraph.json README.md uv.lock ./
 COPY packages/ packages/
 

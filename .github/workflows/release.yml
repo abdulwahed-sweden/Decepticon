@@ -50,9 +50,9 @@ jobs:
         run: |
           # uv build --all-packages from the workspace root produces wheel
           # + sdist for every workspace member into ./dist/:
-          #   dist/decepticon_core-<v>-py3-none-any.whl  + .tar.gz
-          #   dist/decepticon-<v>-py3-none-any.whl       + .tar.gz
-          #   dist/decepticon_sdk-<v>-py3-none-any.whl   + .tar.gz
+          #   dist/hirbaa_core-<v>-py3-none-any.whl  + .tar.gz
+          #   dist/hirbaa-<v>-py3-none-any.whl       + .tar.gz
+          #   dist/hirbaa_sdk-<v>-py3-none-any.whl   + .tar.gz
           uv build --all-packages
 
       - name: Store candidate Python distributions

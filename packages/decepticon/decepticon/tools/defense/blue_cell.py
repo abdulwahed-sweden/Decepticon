@@ -46,7 +46,7 @@ def _bluecell_sensor():
     except ImportError as exc:  # pragma: no cover - install-shape dependent
         raise RuntimeError(
             "The blue_cell scan tool requires the AutoBot package. "
-            "Install it with: pip install decepticon[blue]  (or install "
+            "Install it with: pip install hirbaa[blue]  (or install "
             "autobot from the BitterSecurity/AutoBot repository)"
         ) from exc
     return rule_match, tap

@@ -7,7 +7,7 @@ hosts additionally need to route sandboxes per run, compose agents, and carry
 per-run state. This module is the single import point for that, re-exporting
 framework implementations without moving them.
 
-Install with ``pip install 'decepticon-sdk[host]'`` (pulls in ``decepticon``).
+Install with ``pip install 'hirbaa-sdk[host]'`` (pulls in ``hirbaa``).
 
 Names exported here are covered by the SDK stability manifest: removing or
 renaming one is a breaking change under RELEASE.md. Internal module paths
@@ -63,7 +63,7 @@ except ModuleNotFoundError as exc:  # pragma: no cover - exercised without the f
     if exc.name is not None and exc.name.split(".")[0] == "decepticon":
         raise ImportError(
             "decepticon_sdk.host requires the Decepticon framework; install it with "
-            "`pip install 'decepticon-sdk[host]'`"
+            "`pip install 'hirbaa-sdk[host]'`"
         ) from exc
     raise
 

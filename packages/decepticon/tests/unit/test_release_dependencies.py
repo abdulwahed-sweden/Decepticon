@@ -17,9 +17,9 @@ ROOT: Final = Path(__file__).resolve().parents[4]
 @pytest.mark.parametrize(
     "dependency",
     [
-        ("decepticon", "", "decepticon-core"),
-        ("decepticon-sdk", "", "decepticon-core"),
-        ("decepticon-sdk", "fixtures", "decepticon"),
+        ("decepticon", "", "hirbaa-core"),
+        ("decepticon-sdk", "", "hirbaa-core"),
+        ("decepticon-sdk", "fixtures", "hirbaa"),
     ],
 )
 def test_release_stamp_requires_matching_siblings(

@@ -28,7 +28,7 @@ try:
     # pyproject carries a "0.0.0" sentinel; release.yml stamps the real
     # tag into the wheel metadata at build time, and importlib.metadata
     # reads it back here. Local checkouts read 0.0.0.
-    __version__ = _version("decepticon-core")
+    __version__ = _version("hirbaa-core")
 except PackageNotFoundError:
     __version__ = "0.0.0"
 

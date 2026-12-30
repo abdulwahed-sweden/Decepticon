@@ -32,7 +32,7 @@ assets=(checksums.txt config-checksums.txt agent-skill-checksums.txt
   decepticon-windows-amd64.exe decepticon-windows-arm64.exe)
 images=(decepticon-litellm decepticon-quantum-agent decepticon-cli decepticon-skillogy
   decepticon-sandbox decepticon-c2-sliver decepticon-rea)
-projects=(decepticon-core decepticon decepticon-sdk)
+projects=(hirbaa-core hirbaa hirbaa-sdk)
 package_version=${version/-rc./rc}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT

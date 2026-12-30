@@ -1,5 +1,5 @@
 [project]
-name = "decepticon-workspace"
+name = "hirbaa-workspace"
 # Workspace umbrella — never published. Per-package versions are stamped
 # from the git tag at Docker build time. This root carries only the
 # shared tooling config (ruff/basedpyright/pytest/coverage) so the dev
@@ -9,9 +9,9 @@ version = "0.0.0"
 description = "Decepticon monorepo workspace (core / framework / sdk split)"
 requires-python = ">=3.13"
 dependencies = [
-    "decepticon",
-    "decepticon-core",
-    "decepticon-sdk",
+    "hirbaa",
+    "hirbaa-core",
+    "hirbaa-sdk",
     # Temporary maintained orjson-compatible shim for transitive LangGraph imports.
     "meteorjson[orjson]>=3.13.0,<4",
 ]
@@ -20,9 +20,9 @@ dependencies = [
 # Passthrough extras so ``uv sync --extra neo4j`` from the workspace
 # root activates the framework's neo4j driver. Without this, the extra
 # is invisible at root because uv treats extras as per-project.
-neo4j = ["decepticon[neo4j]"]
-mcp = ["decepticon[mcp]"]
-openshell = ["decepticon[openshell]"]
+neo4j = ["hirbaa[neo4j]"]
+mcp = ["hirbaa[mcp]"]
+openshell = ["hirbaa[openshell]"]
 
 [tool.uv]
 # Virtual root — no wheel built from the workspace umbrella. Real
@@ -32,15 +32,17 @@ package = false
 required-version = ">=0.13.14"
 # LangGraph packages still declare orjson. Use the maintained compatibility
 # shim until the Python runtime is retired and no transitive import needs it.
-exclude-dependencies = ["orjson"]
+# bs-autobot (blue extra) declares upstream decepticon-core; the in-tree
+# hirbaa-core provides the same decepticon_core package, so never install both.
+exclude-dependencies = ["orjson", "decepticon-core"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
 
 [tool.uv.sources]
-decepticon = { workspace = true }
-decepticon-core = { workspace = true }
-decepticon-sdk = { workspace = true }
+hirbaa = { workspace = true }
+hirbaa-core = { workspace = true }
+hirbaa-sdk = { workspace = true }
 
 # Project-level plugin activation, read by ``decepticon.plugin_loader``
 # from the CWD's pyproject.toml. Kept at the workspace root so the
