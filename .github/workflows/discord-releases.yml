@@ -19,10 +19,13 @@ jobs:
   notify:
     name: Notify Discord #releases
     if: >-
-      github.event_name == 'release' ||
+      github.repository == 'BitterSecurity/Decepticon' &&
       (
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'workflow_dispatch'
+        github.event_name == 'release' ||
+        (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'workflow_dispatch'
+        )
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
