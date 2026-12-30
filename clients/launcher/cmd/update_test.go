@@ -65,12 +65,12 @@ func TestUpdateCommandBoundary(t *testing.T) {
 	// These names are intentionally independent of the updater's naming helper
 	// and pin the .exe assets actually published for Windows.
 	assetNames := map[string]string{
-		"windows/amd64": "decepticon-windows-amd64.exe",
-		"windows/arm64": "decepticon-windows-arm64.exe",
-		"linux/amd64":   "decepticon-linux-amd64",
-		"linux/arm64":   "decepticon-linux-arm64",
-		"darwin/amd64":  "decepticon-darwin-amd64",
-		"darwin/arm64":  "decepticon-darwin-arm64",
+		"windows/amd64": "hirbaa-windows-amd64.exe",
+		"windows/arm64": "hirbaa-windows-arm64.exe",
+		"linux/amd64":   "hirbaa-linux-amd64",
+		"linux/arm64":   "hirbaa-linux-arm64",
+		"darwin/amd64":  "hirbaa-darwin-amd64",
+		"darwin/arm64":  "hirbaa-darwin-arm64",
 	}
 	assetName, ok := assetNames[runtime.GOOS+"/"+runtime.GOARCH]
 	if !ok {

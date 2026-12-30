@@ -13,7 +13,7 @@ import (
 var version = "dev"
 
 var rootCmd = &cobra.Command{
-	Use:  "decepticon",
+	Use:  "hirbaa",
 	Args: cobra.ArbitraryArgs,
 	// Heal missing BHCE secrets on upgraded installs before ANY command
 	// resolves the Compose model (stop, update's pull, logs, doctor...),

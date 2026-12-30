@@ -32,7 +32,7 @@ const ConfigManifestAsset = "config-checksums.txt"
 const BinaryChecksumsAsset = "checksums.txt"
 
 const (
-	Repo       = "BitterSecurity/Decepticon"
+	Repo       = "abdulwahed-sweden/Hirbaa"
 	RawBaseURL = "https://raw.githubusercontent.com/" + Repo
 )
 
@@ -548,7 +548,7 @@ func replaceExecutable(tmpPath, execPath string) error {
 
 // binaryAssetName matches the standalone binary names published by GoReleaser.
 func binaryAssetName(goos, goarch string) string {
-	name := "decepticon-" + goos + "-" + goarch
+	name := "hirbaa-" + goos + "-" + goarch
 	if goos == "windows" {
 		name += ".exe"
 	}
