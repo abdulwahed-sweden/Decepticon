@@ -15,10 +15,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
-BASELINE = "2026-12-15T07:45:51Z"  # #1357, when automatic tracking was introduced
+UPSTREAM_REPO = "BitterSecurity/Decepticon"
+DEFAULT_REPO = "abdulwahed-sweden/Decepticon"
+UPSTREAM_BASELINE = "2026-12-15T07:45:51Z"  # #1357, original upstream tracking start
 HEADING = "## [Unreleased]"
-MARKER = re.compile(r"\[PR #(\d+)\]\(")
-PROPOSED = re.compile(r"^- Proposed .*?\[PR #(\d+)\]\(")
 MECHANICAL_SYNC = re.compile(r"^docs\(changelog\): sync(?:\s|$)", re.I)
 PAGE_SIZE = 100
 
@@ -29,9 +29,16 @@ class Changes(NamedTuple):
     corrected: list[int]
 
 
-def merged_prs(repo: str) -> list[dict[str, Any]]:
+def repository_pattern(repo: str) -> re.Pattern[str]:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("expected owner/repository")
+    return re.compile(
+        rf"\[PR #(\d+)\]\(https://github\.com/{re.escape(repo)}/pull/\1\)"
+    )
+
+
+def merged_prs(repo: str) -> list[dict[str, Any]]:
+    repository_pattern(repo)
     rows = []
     seen_numbers = set()
     page = 1
@@ -76,10 +83,16 @@ def skips_changelog(row: dict[str, Any]) -> bool:
     return "skip-changelog" in labels or MECHANICAL_SYNC.match(title) is not None
 
 
-def generate(text: str, rows: list[dict[str, Any]]) -> Changes:
+def generate(text: str, rows: list[dict[str, Any]], repo: str = DEFAULT_REPO) -> Changes:
+    marker = repository_pattern(repo)
+    for row in rows:
+        if row.get("mergedAt"):
+            number = row["number"]
+            if row["url"] != f"https://github.com/{repo}/pull/{number}":
+                raise ValueError(f"unexpected PR URL for #{number}")
     if text.count(HEADING) != 1 or len(re.findall(r"^## \[Unreleased\]$", text, re.M)) != 1:
         raise ValueError("expected exactly one standalone Unreleased heading")
-    known = {int(number) for number in MARKER.findall(text)}
+    known = {int(number) for number in marker.findall(text)}
     heading_end = text.index(HEADING) + len(HEADING)
     if text[heading_end : heading_end + 1] != "\n":
         raise ValueError("Unreleased heading must end with a newline")
@@ -91,7 +104,9 @@ def generate(text: str, rows: list[dict[str, Any]]) -> Changes:
     corrected = []
     lines = text[heading_end + 1 : section_end].splitlines(keepends=True)
     for index, line in enumerate(lines):
-        match = PROPOSED.match(line)
+        if not line.startswith("- Proposed "):
+            continue
+        match = marker.search(line)
         if match and (number := int(match.group(1))) in merged_numbers:
             lines[index] = line.replace("- Proposed ", "- Merged ", 1)
             corrected.append(number)
@@ -99,15 +114,15 @@ def generate(text: str, rows: list[dict[str, Any]]) -> Changes:
     eligible = []
     for row in rows:
         merged = row.get("mergedAt")
-        if not merged or datetime.fromisoformat(
+        if not merged:
+            continue
+        if repo == UPSTREAM_REPO and datetime.fromisoformat(
             merged.replace("Z", "+00:00")
-        ) <= datetime.fromisoformat(BASELINE.replace("Z", "+00:00")):
+        ) <= datetime.fromisoformat(UPSTREAM_BASELINE.replace("Z", "+00:00")):
             continue
         number = int(row["number"])
         if number in known or skips_changelog(row):
             continue
-        if row["url"] != f"https://github.com/BitterSecurity/Decepticon/pull/{number}":
-            raise ValueError(f"unexpected PR URL for #{number}")
         title = " ".join(row["title"].split())
         if not title:
             raise ValueError(f"empty PR title for #{number}")
@@ -127,7 +142,7 @@ def generate(text: str, rows: list[dict[str, Any]]) -> Changes:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", default="BitterSecurity/Decepticon")
+    parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--input", type=Path, help="local JSON fixture instead of GitHub")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="report pending PRs without writing")
@@ -140,7 +155,7 @@ def main() -> None:
     path = Path(__file__).resolve().parents[2] / "CHAGELOG.md"
     rows = json.loads(args.input.read_text()) if args.input else merged_prs(args.repo)
     original = path.read_text()
-    changes = generate(original, rows)
+    changes = generate(original, rows, repo=args.repo)
     if not (args.check or args.require_current) and changes.text != original:
         path.write_text(changes.text)
     print(f"pending changelog entries: {changes.added}")
