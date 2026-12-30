@@ -55,7 +55,7 @@ def test_compose_image_versions(tmp_path: Path, version: str, expected: str) -> 
     images = [
         image
         for image in completed.stdout.splitlines()
-        if image.startswith("ghcr.io/bittersecurity/decepticon-")
+        if image.startswith("hirbaa/") and not image.endswith(":local")
     ]
     assert len(images) == 8
     assert all(image.endswith(f":{expected}") for image in images), images

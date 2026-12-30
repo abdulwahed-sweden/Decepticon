@@ -611,7 +611,7 @@ jobs:
           file: containers/${{ matrix.image }}.Dockerfile
           push: false
           load: true
-          tags: decepticon-${{ matrix.image }}:ci
+          tags: hirbaa/${{ matrix.image }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=${{ github.event_name == 'push' && 'max' || 'min' }}
       - name: LiteLLM authenticated Ollama-only inventory smoke
@@ -659,7 +659,7 @@ jobs:
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
         with:
-          image-ref: decepticon-${{ matrix.image }}:ci
+          image-ref: hirbaa/${{ matrix.image }}:ci
           format: sarif
           output: trivy-${{ matrix.image }}.sarif
           severity: CRITICAL,HIGH
@@ -707,7 +707,7 @@ jobs:
           # Dockerfile path on the target arch.
           load: false
           platforms: linux/arm64
-          tags: decepticon-${{ matrix.image }}:ci-arm64
+          tags: hirbaa/${{ matrix.image }}:ci-arm64
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=${{ github.event_name == 'push' && 'max' || 'min' }},scope=arm64
 

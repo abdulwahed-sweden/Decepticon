@@ -13,7 +13,9 @@ services:
   # LiteLLM Proxy — LLM API Gateway
   # Handles model routing, authentication, usage tracking, billing
   litellm:
-    image: ghcr.io/bittersecurity/decepticon-litellm:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/litellm:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/litellm.Dockerfile
@@ -375,7 +377,9 @@ services:
   # via ``/var/run/docker.sock`` was removed in the HTTP-only migration —
   # see decepticon/backends/factory.py for the rationale.
   sandbox:
-    image: ghcr.io/bittersecurity/decepticon-sandbox:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/sandbox:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # Multi-arch image — linux/amd64 + linux/arm64. Apple Silicon and
@@ -490,7 +494,9 @@ services:
   # make the plain `--profile openshell` path work unchanged.
   #
   openshell-public-web-image:
-    image: decepticon-public-web:local
+    image: hirbaa/public-web:local
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/public-web.Dockerfile
@@ -579,7 +585,9 @@ services:
     build:
       context: .
       dockerfile: containers/rea.Dockerfile
-    image: ghcr.io/bittersecurity/decepticon-rea:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/rea:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     platform: linux/amd64
     container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-rea-mcp
     volumes:
@@ -599,7 +607,9 @@ services:
   # Python `decepticon-langgraph` image so `docker compose up` cannot
   # reuse that image.
   langgraph:
-    image: ghcr.io/bittersecurity/decepticon-quantum-agent:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/quantum-agent:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/quantum-agent.Dockerfile
@@ -742,7 +752,9 @@ services:
   # Resumes engagement runs that TimeWindowMiddleware paused outside their RoE
   # authorized time window, once the window opens (docs/security/roe-machine-enforcement.md).
   time-window-resumer:
-    image: ghcr.io/bittersecurity/decepticon-quantum-agent:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/quantum-agent:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     entrypoint: ["decepticon-time-window-resume"]
     command: ["--watch", "--url", "http://langgraph:2024"]
     depends_on:
@@ -761,7 +773,9 @@ services:
     logging: *default-logging
 
   cli:
-    image: ghcr.io/bittersecurity/decepticon-cli:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/cli:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/cli.Dockerfile
@@ -822,7 +836,9 @@ services:
   # `ops_start("c2-havoc")` once that workload ships.
   # Agent connects via: sliver-client (pre-installed in sandbox)
   c2-sliver:
-    image: ghcr.io/bittersecurity/decepticon-c2-sliver:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/c2-sliver:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     # Multi-arch image — see decepticon-sandbox above for the same notes.
     build:
       context: .
@@ -862,7 +878,9 @@ services:
   #   - OTEL_SERVICE_NAME=decepticon
 
   skillogy:
-    image: ghcr.io/bittersecurity/decepticon-skillogy:${DECEPTICON_VERSION:-latest}
+    image: hirbaa/skillogy:${DECEPTICON_VERSION:-latest}
+    # Built locally until Hirbaa publishes images; never pulled from any registry.
+    pull_policy: never
     build:
       context: .
       dockerfile: containers/skillogy.Dockerfile

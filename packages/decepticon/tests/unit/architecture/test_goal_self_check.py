@@ -36,6 +36,12 @@ def test_quantum_process_can_keep_the_langgraph_service_name() -> None:
     assert kind == "quantum"
 
 
+def test_hirbaa_runtime_image_is_quantum() -> None:
+    assert goal_self_check.resumer_is_quantum(
+        "hirbaa/quantum-agent:latest", ["decepticon-time-window-resume"]
+    )
+
+
 def test_docs_claim_does_not_change_execution_kind() -> None:
     kind = goal_self_check.execution_kind(
         "ghcr.io/bittersecurity/decepticon-langgraph:latest",
