@@ -13,4 +13,4 @@ This edition is maintained by Abdulwahed Mansour and preserves the existing proj
 ## License
 
 [Apache-2.0](LICENSE). Based on [BitterSecurity/Decepticon](https://github.com/BitterSecurity/Decepticon).
-[Third-party notices](THIRD_PARTY_LICENSES.md).
+[Third-party notices](THIRD_PARTY_LICENSES.md)...
