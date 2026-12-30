@@ -14,14 +14,14 @@ from dataclasses import replace
 from decepticon.mcp_server.config import ServerConfig, load_config
 
 _INSTALL_HINT = (
-    "decepticon-mcp requires the optional 'mcp' dependency. "
+    "hirbaa-mcp requires the optional 'mcp' dependency. "
     "Install it with:  pip install 'decepticon[mcp]'"
 )
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="decepticon-mcp",
+        prog="hirbaa-mcp",
         description=(
             "Expose Decepticon engagement control over MCP "
             "(for OpenClaw, Hermes, or any MCP client)."
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         server = build_server(config, host=args.host, port=args.port)
     except ValueError as exc:
-        print(f"decepticon-mcp: {exc}", file=sys.stderr)
+        print(f"hirbaa-mcp: {exc}", file=sys.stderr)
         return 2
     server.run(transport=args.transport)
     return 0

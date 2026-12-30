@@ -37,7 +37,7 @@ _KIND_HEADING = {
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="decepticon-cli auth",
+        prog="hirbaa-cli auth",
         description="Report provider/auth configuration (API keys + subscriptions + local).",
     )
     p.add_argument(

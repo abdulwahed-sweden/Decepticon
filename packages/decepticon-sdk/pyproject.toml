@@ -46,10 +46,12 @@ fixtures = ["decepticon"]
 host = ["decepticon"]
 
 [project.scripts]
-# ``decepticon-sdk plugin new --kind=... --name=... --path=...`` —
+# ``hirbaa-sdk plugin new --kind=... --name=... --path=...`` —
 # scaffolds a buildable plugin package for one of the six supported
 # plugin kinds (tool / middleware / agent / callback / skill / prompt).
 # Source at ``decepticon_sdk.scaffold.cli``.
+hirbaa-sdk = "decepticon_sdk.scaffold.cli:app"
+# Compatibility alias for existing plugin-author workflows.
 decepticon-sdk = "decepticon_sdk.scaffold.cli:app"
 
 [project.urls]

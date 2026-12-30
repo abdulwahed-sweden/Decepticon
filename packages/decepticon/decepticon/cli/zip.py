@@ -37,7 +37,7 @@ def _default_workspace() -> Path | None:
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="decepticon-cli zip",
+        prog="hirbaa-cli zip",
         description="Package and restore Decepticon engagement workspaces.",
     )
     sub = p.add_subparsers(dest="command", required=True)

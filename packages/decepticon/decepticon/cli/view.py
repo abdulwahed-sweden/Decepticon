@@ -19,7 +19,7 @@ EXIT_CONFIG = 2
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="decepticon-cli view",
+        prog="hirbaa-cli view",
         description="Open a local read-only dashboard for an engagement workspace.",
     )
     parser.add_argument(

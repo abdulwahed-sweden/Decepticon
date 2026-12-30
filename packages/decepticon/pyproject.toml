@@ -124,6 +124,10 @@ openshell = ["openshell==0.1.11"]
 all = ["decepticon[neo4j,telemetry,mcp,blue,openshell]"]
 
 [project.scripts]
+hirbaa-cli = "decepticon.cli.__main__:main"
+hirbaa-kg-health = "decepticon.tools.research.health:main"
+hirbaa-mcp = "decepticon.mcp_server.__main__:main"
+# Compatibility aliases: containers, scripts and existing setups still invoke these.
 decepticon-cli = "decepticon.cli.__main__:main"
 decepticon-kg-health = "decepticon.tools.research.health:main"
 decepticon-mcp = "decepticon.mcp_server.__main__:main"

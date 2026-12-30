@@ -25,7 +25,7 @@ EXIT_NOT_FOUND = 1
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="decepticon-cli export-transcript",
+        prog="hirbaa-cli export-transcript",
         description="Render an engagement's event log as a Markdown transcript.",
     )
     p.add_argument(
