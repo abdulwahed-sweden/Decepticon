@@ -20,11 +20,11 @@ var healthCmd = &cobra.Command{
 runtime and the published Neo4j HTTP endpoint, then print a JSON
 report. Exit code 0 when both are healthy, 1 otherwise.
 
-The stack must be running: start it with 'decepticon start' first,
-and inspect service logs with 'decepticon logs langgraph' when a
+The stack must be running: start it with 'hirbaa start' first,
+and inspect service logs with 'hirbaa logs langgraph' when a
 check fails.`,
-	Example: `  decepticon kg-health       Run diagnostics (also: decepticon graph-health)
-  decepticon graph-health    Same diagnostics as kg-health`,
+	Example: `  hirbaa kg-health       Run diagnostics (also: hirbaa graph-health)
+  hirbaa graph-health    Same diagnostics as kg-health`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ui.Info("Running Quantum runtime and knowledge graph diagnostics...")
 		env, err := config.LoadEnv(config.EnvPath())

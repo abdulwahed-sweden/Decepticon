@@ -11,7 +11,7 @@ var statusCmd = &cobra.Command{
 	Use:     "status",
 	Short:   "Show Decepticon service status",
 	Long:    "Show services in the current Decepticon Compose stack. Use --json for a JSON array suitable for scripts, including [] when no services are running.",
-	Example: "  decepticon status\n  decepticon status --json",
+	Example: "  hirbaa status\n  hirbaa status --json",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		asJSON, err := cmd.Flags().GetBool("json")

@@ -51,10 +51,10 @@ Quantum Agent protocol, Neo4j HTTP reachability, and Skillogy health.
 
 Nothing is modified. The command exits non-zero when a required check
 fails; optional checks are reported but do not affect the exit code.`,
-		Example: `  decepticon doctor           Run all diagnostics and print a report
-  decepticon doctor --json    Print a machine-readable report for CI
-  decepticon doctor --share   Preview a report suitable for sharing
-  decepticon doctor --deep    Also run Quantum, KG, and Skillogy host diagnostics`,
+		Example: `  hirbaa doctor           Run all diagnostics and print a report
+  hirbaa doctor --json    Print a machine-readable report for CI
+  hirbaa doctor --share   Preview a report suitable for sharing
+  hirbaa doctor --deep    Also run Quantum, KG, and Skillogy host diagnostics`,
 		Args: cobra.NoArgs,
 	}
 	command.Flags().Bool("json", false, "Print a machine-readable report")
@@ -136,7 +136,7 @@ func diagnose(ctx context.Context) (doctorReport, containerruntime.Runtime) {
 	} else {
 		runtimeDetail = rt.Name + " container runtime responds"
 	}
-	add("runtime", true, runtimeErr == nil, runtimeDetail, "Install or start Docker, Podman, or nerdctl; retry `decepticon doctor`")
+	add("runtime", true, runtimeErr == nil, runtimeDetail, "Install or start Docker, Podman, or nerdctl; retry `hirbaa doctor`")
 	composeOK := false
 	if runtimeErr == nil {
 		composeOK = doctorExec(ctx, rt, append(append([]string{}, rt.ComposeArgs...), "version")...) == nil
@@ -144,9 +144,9 @@ func diagnose(ctx context.Context) (doctorReport, containerruntime.Runtime) {
 	add("compose", true, composeOK, "Selected runtime Compose response (3s timeout)", "Install or enable Compose for the selected container runtime")
 	env, configErr := config.LoadEnv(config.EnvPath())
 	_, composeErr := os.Stat(filepath.Join(config.DecepticonHome(), "docker-compose.yml"))
-	add("config", true, configErr == nil && composeErr == nil, "Readable configuration and Compose file presence", "Run `decepticon onboard` for a new install; for existing installs inspect `decepticon status` before changing configuration")
+	add("config", true, configErr == nil && composeErr == nil, "Readable configuration and Compose file presence", "Run `hirbaa onboard` for a new install; for existing installs inspect `hirbaa status` before changing configuration")
 	authOK := configErr == nil && config.ValidateAuth(env) == nil
-	add("auth", true, authOK, "Configured authentication method (presence only; provider login validity is not tested)", "Run `decepticon onboard` to configure an authentication method")
+	add("auth", true, authOK, "Configured authentication method (presence only; provider login validity is not tested)", "Run `hirbaa onboard` to configure an authentication method")
 	client := &http.Client{Timeout: 3 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
 	graphCtx, cancelGraph := context.WithTimeout(ctx, 3*time.Second)
 	graphErr := health.ProbeLangGraph(graphCtx, env)
@@ -155,16 +155,16 @@ func diagnose(ctx context.Context) (doctorReport, containerruntime.Runtime) {
 	if graphErr != nil {
 		graphDetail = graphErr.Error()
 	}
-	add("langgraph", true, graphErr == nil, graphDetail, "Inspect LANGGRAPH_PORT and published ports; compare host connectivity with container health using `decepticon logs langgraph`; retry `decepticon start --no-update`")
+	add("langgraph", true, graphErr == nil, graphDetail, "Inspect LANGGRAPH_PORT and published ports; compare host connectivity with container health using `hirbaa logs langgraph`; retry `hirbaa start --no-update`")
 	socket := infracontrol.HostSocketPath()
 	info, socketErr := os.Stat(socket)
-	add("opscontrol_socket", false, socketErr == nil && info.Mode()&os.ModeSocket != 0, "Opscontrol Unix socket presence", "Run `decepticon infracontrol status`; start with `decepticon start --no-update`")
+	add("opscontrol_socket", false, socketErr == nil && info.Mode()&os.ModeSocket != 0, "Opscontrol Unix socket presence", "Run `hirbaa infracontrol status`; start with `hirbaa start --no-update`")
 	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "unix", socket)
 	}}
 	defer transport.CloseIdleConnections()
 	opsClient := &http.Client{Transport: transport, Timeout: 3 * time.Second}
-	add("opscontrol", false, doctorHTTP(ctx, opsClient, "http://opscontrol/v1/health"), "Opscontrol daemon health response", "Run `decepticon infracontrol status`; inspect `decepticon logs`")
+	add("opscontrol", false, doctorHTTP(ctx, opsClient, "http://opscontrol/v1/health"), "Opscontrol daemon health response", "Run `hirbaa infracontrol status`; inspect `hirbaa logs`")
 	for _, component := range []struct{ name, key, fallback string }{{"blue_sensor", "BLUE_SENSOR_URL", "http://127.0.0.1:18081"}, {"blue_monitor", "BLUE_MONITOR_URL", "http://127.0.0.1:18085"}} {
 		endpoint := config.Get(env, component.key, component.fallback)
 		detail := "No host endpoint configured; monitoring status unknown"
@@ -173,7 +173,7 @@ func diagnose(ctx context.Context) (doctorReport, containerruntime.Runtime) {
 			ok = doctorHTTP(ctx, client, endpoint+"/metrics")
 			detail = "Configured host endpoint health response"
 		}
-		add(component.name, false, ok, detail, "Run `decepticon logs`; configure a host-reachable "+component.key+" and retry `decepticon doctor`")
+		add(component.name, false, ok, detail, "Run `hirbaa logs`; configure a host-reachable "+component.key+" and retry `hirbaa doctor`")
 	}
 	return report, rt
 }

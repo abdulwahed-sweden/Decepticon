@@ -16,7 +16,7 @@ import (
 //
 //   - single-key APIs: key present, non-placeholder, and passing the
 //     same format floor ValidateAPIKeys applies at startup (a key the
-//     launcher would reject at `decepticon start` must not satisfy
+//     launcher would reject at `hirbaa start` must not satisfy
 //     onboarding either);
 //   - multi-field gateways (Bedrock, Vertex, Azure): every field the
 //     wizard collects, plus the Vertex service-account file on disk;

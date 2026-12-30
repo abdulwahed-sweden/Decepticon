@@ -95,8 +95,8 @@ func HostSocketPath() string {
 const ContainerSocketPath = "/var/run/decepticon-ops.sock"
 
 // PIDFilePath returns the location of the daemon's PID file. Used by
-// `decepticon start` to detect whether a daemon is already running
-// and by `decepticon stop` to send SIGTERM.
+// `hirbaa start` to detect whether a daemon is already running
+// and by `hirbaa stop` to send SIGTERM.
 //
 // Stack-scoped form: $DECEPTICON_HOME/run/opscontrol.stack2.pid
 func PIDFilePath() string {

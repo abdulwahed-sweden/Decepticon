@@ -107,11 +107,11 @@ func checkDesktopSandboxMount(env map[string]string, stackName, home, engagement
 	if mountSourceMatchesWorkspace(sandbox.workspace, expected) {
 		return nil
 	}
-	retry := "decepticon attach " + engagementName
+	retry := "hirbaa attach " + engagementName
 	isolated := func(service, source string) error {
 		return fmt.Errorf("workspace_mount_mismatch: the running %s mounts %s at /workspace, but engagement %s needs %s. "+
 			"That workspace belongs to another engagement and stays isolated, so it is not replaced automatically; "+
-			"run 'decepticon stop', then '%s'", service, source, engagementName, expected, retry)
+			"run 'hirbaa stop', then '%s'", service, source, engagementName, expected, retry)
 	}
 	shared := filepath.Join(home, "workspace")
 	if !mountSourceMatchesWorkspace(sandbox.workspace, shared) {
@@ -132,10 +132,10 @@ func checkDesktopSandboxMount(env map[string]string, stackName, home, engagement
 			defer cancel()
 			thread, err := engagement.FindBusyThread(ctx, engagement.DefaultLogsClient(), langgraphBaseURL(env))
 			if err != nil {
-				return fmt.Errorf("workspace_mount_mismatch: %s. Recreating it could interrupt a run, and LangGraph could not confirm that none is active (%v); run 'decepticon stop', then '%s'", startedOutside, err, retry)
+				return fmt.Errorf("workspace_mount_mismatch: %s. Recreating it could interrupt a run, and LangGraph could not confirm that none is active (%v); run 'hirbaa stop', then '%s'", startedOutside, err, retry)
 			}
 			if thread != "" {
-				return fmt.Errorf("workspace_mount_mismatch: %s. Recreating it now would interrupt the active run on thread %s; let it finish or run 'decepticon cancel %s', then '%s'", startedOutside, thread, thread, retry)
+				return fmt.Errorf("workspace_mount_mismatch: %s. Recreating it now would interrupt the active run on thread %s; let it finish or run 'hirbaa cancel %s', then '%s'", startedOutside, thread, thread, retry)
 			}
 		}
 	}

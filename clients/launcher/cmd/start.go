@@ -105,13 +105,13 @@ var startCmd = &cobra.Command{
 	Use: "start [thread-id]",
 	Long: `Start the agent stack, verify service and assistant readiness, then launch the CLI.
 
-The launcher checks updates, prepares the selected engagement, starts the Compose services, verifies LangGraph and opens a session. Services stay running after the CLI exits; use decepticon stop to shut them down.
+The launcher checks updates, prepares the selected engagement, starts the Compose services, verifies LangGraph and opens a session. Services stay running after the CLI exits; use hirbaa stop to shut them down.
 Use --resume to pick a session, --resume=THREAD_ID or --resume THREAD_ID for a known session, or --continue for the latest session.`,
-	Example: `  decepticon start
-  decepticon start --no-update
-  decepticon start --resume
-  decepticon start --resume=THREAD_ID
-  decepticon start --continue`,
+	Example: `  hirbaa start
+  hirbaa start --no-update
+  hirbaa start --resume
+  hirbaa start --resume=THREAD_ID
+  hirbaa start --continue`,
 	Short: "Start Decepticon services and launch the CLI",
 	RunE:  runStart,
 }
@@ -120,8 +120,8 @@ func init() {
 	rootCmd.AddCommand(startCmd)
 
 	// PersistentFlag on root → inherited by `start`, so both
-	// `decepticon --no-update` (no subcommand → runStart) and
-	// `decepticon start --no-update` accept the flag.
+	// `hirbaa --no-update` (no subcommand → runStart) and
+	// `hirbaa start --no-update` accept the flag.
 	rootCmd.PersistentFlags().BoolVar(&skipUpdate, "no-update", false,
 		"Skip the self-update check for this launch (does not change AUTO_UPDATE in .env)")
 	rootCmd.PersistentFlags().String("workflow", "", "Execution workflow ID (defaults to DECEPTICON_WORKFLOW_ID in environment or .env)")
@@ -138,7 +138,7 @@ func init() {
 	startCmd.MarkFlagsMutuallyExclusive("resume", "continue")
 
 	startCmd.Flags().BoolVar(&backgroundRun, "background", false,
-		"Start services and prepare the engagement without opening the interactive CLI; attach later with 'decepticon attach <name>'")
+		"Start services and prepare the engagement without opening the interactive CLI; attach later with 'hirbaa attach <name>'")
 
 	rootCmd.RunE = func(cmd *cobra.Command, args []string) error {
 		return runStart(cmd, args)
@@ -511,7 +511,7 @@ func runStartMode(cmd *cobra.Command, args []string, existingEngagement string, 
 	// reaches compose via ComposeCommandEnv()'s os.Environ() forwarding.
 	gwProfile, gwLabel, gwErr := openshell.PrepareGateway(home, c.Runtime)
 	if gwErr != nil {
-		return fmt.Errorf("prepare OpenShell gateway: %w; inspect with `decepticon doctor`", gwErr)
+		return fmt.Errorf("prepare OpenShell gateway: %w; inspect with `hirbaa doctor`", gwErr)
 	}
 	ui.Info("Sandbox boundary · OpenShell gateway: " + gwLabel)
 	if strings.TrimSpace(os.Getenv(openshell.AllowUnauthenticatedEnv)) != "1" {
@@ -529,14 +529,14 @@ func runStartMode(cmd *cobra.Command, args []string, existingEngagement string, 
 		}
 	}
 	if err := startServices(); err != nil {
-		return fmt.Errorf("start services: %w; inspect with `decepticon doctor` and `decepticon logs` (services kept)", err)
+		return fmt.Errorf("start services: %w; inspect with `hirbaa doctor` and `hirbaa logs` (services kept)", err)
 	}
 
 	c.RefreshPorts(env)
 
 	// 5. Health checks
 	if err := waitForStartupServices(cmd.Context(), c, env, existingEngagement); err != nil {
-		return fmt.Errorf("service readiness: %w; inspect `decepticon doctor` and `decepticon logs` (services kept)", err)
+		return fmt.Errorf("service readiness: %w; inspect `hirbaa doctor` and `hirbaa logs` (services kept)", err)
 	}
 
 	// Entering the live engagement (TUI, desktop, or background) LOCKS the
@@ -610,12 +610,12 @@ func runStartMode(cmd *cobra.Command, args []string, existingEngagement string, 
 	// skip the interactive CLI and let the operator attach later.
 	if backgroundRun {
 		ui.Success("Engagement " + choice.Engagement + " ready in the background (thread: " + threadOrPickerHint(thread) + ").")
-		ui.DimText("Attach with 'decepticon attach " + choice.Engagement + "'. Services kept running.")
+		ui.DimText("Attach with 'hirbaa attach " + choice.Engagement + "'. Services kept running.")
 		return nil
 	}
 
 	// Pass through terminal. Services are intentionally left running on CLI exit
-	// so re-entry is fast (cold start is ~75s); use 'decepticon stop' to shut
+	// so re-entry is fast (cold start is ~75s); use 'hirbaa stop' to shut
 	// the stack down.
 	if err := c.RunInteractive(
 		[]string{compose.Profiles.CLI},
@@ -626,7 +626,7 @@ func runStartMode(cmd *cobra.Command, args []string, existingEngagement string, 
 		return fmt.Errorf("cli: %w", err)
 	}
 
-	ui.DimText("CLI exited. Services kept running — run 'decepticon stop' to shut down.")
+	ui.DimText("CLI exited. Services kept running — run 'hirbaa stop' to shut down.")
 	return nil
 }
 
@@ -733,9 +733,9 @@ func checkDefaultCredentials(env map[string]string) error {
 	slices.Sort(insecure)
 	return fmt.Errorf(
 		"refusing to start with missing or default credentials in %s: %s.\n"+
-			"For a new install, delete %s and run `decepticon onboard`.\n"+
+			"For a new install, delete %s and run `hirbaa onboard`.\n"+
 			"For an initialized install, do not change database passwords in .env alone; "+
-			"back up the engagement, run `decepticon remove`, then onboard again so credentials and volumes are recreated together.",
+			"back up the engagement, run `hirbaa remove`, then onboard again so credentials and volumes are recreated together.",
 		config.EnvPath(), strings.Join(insecure, ", "), config.EnvPath())
 }
 

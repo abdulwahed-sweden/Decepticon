@@ -9,7 +9,7 @@ import (
 
 // ServiceManager abstracts the OS-native init system that owns the
 // opscontrol daemon's lifecycle in Alt A (ADR-0006 supervision
-// addendum). The launcher's `decepticon start` / `decepticon stop`
+// addendum). The launcher's `hirbaa start` / `hirbaa stop`
 // flows defer to whichever ServiceManager is active on the host;
 // when none is, they fall back to the pre-Alt-A pattern of spawning
 // the daemon as a launcher child.
@@ -63,11 +63,11 @@ type ServiceManager interface {
 }
 
 // InstallSpec carries every value the manager needs to template the
-// unit file. Built once by `decepticon infracontrol install` from the
+// unit file. Built once by `hirbaa infracontrol install` from the
 // launcher's resolved config (binary path via os.Executable(), home
 // path via config.DecepticonHome()).
 type InstallSpec struct {
-	// BinaryPath is the absolute path of the `decepticon` binary the
+	// BinaryPath is the absolute path of the `hirbaa` binary the
 	// service will exec. Resolved via os.Executable() so the service
 	// targets whichever copy the user just installed (homebrew, deb,
 	// /usr/local/bin/decepticon, ~/.local/bin/decepticon).
@@ -152,7 +152,7 @@ func DetectServiceManager() ServiceManager {
 }
 
 // ErrNotInstalled is returned by Start when the unit is not present.
-var ErrNotInstalled = errors.New("infracontrol: service is not installed; run `decepticon infracontrol install` first")
+var ErrNotInstalled = errors.New("infracontrol: service is not installed; run `hirbaa infracontrol install` first")
 
 // noopManager is the fallback for environments without a recognized
 // init system. Every method is a benign no-op (or returns false) so

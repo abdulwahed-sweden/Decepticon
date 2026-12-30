@@ -27,12 +27,12 @@ Engagement mode (--engagement): replay the conversation transcript of a
 (possibly background) engagement from its LangGraph thread state — the same
 surface the MCP decepticon_transcript tool reads. Read-only; the engagement
 does not need to be running.`,
-	Example: `  decepticon logs
-  decepticon logs litellm
-  decepticon logs cli
-  decepticon logs --engagement my-engagement
-  decepticon logs --engagement my-engagement --limit 20
-  decepticon logs --engagement 01a16679-e6af-4d09-a238-57ae6af4e79c`,
+	Example: `  hirbaa logs
+  hirbaa logs litellm
+  hirbaa logs cli
+  hirbaa logs --engagement my-engagement
+  hirbaa logs --engagement my-engagement --limit 20
+  hirbaa logs --engagement 01a16679-e6af-4d09-a238-57ae6af4e79c`,
 	Args: cobra.MaximumNArgs(1),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) > 0 {

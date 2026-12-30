@@ -19,8 +19,8 @@ workspace without attaching the interactive conversation CLI.
 
 Used by the Desktop app (and scripted setups) to drive an engagement
 programmatically. Requires --engagement; interactive users should use
-'decepticon start' instead.`,
-	Example: `  decepticon serve --engagement my-engagement
+'hirbaa start' instead.`,
+	Example: `  hirbaa serve --engagement my-engagement
                                    Start the agent service for an existing engagement`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		slug := strings.TrimSpace(serveEngagement)

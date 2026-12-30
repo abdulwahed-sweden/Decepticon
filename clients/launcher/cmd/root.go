@@ -33,11 +33,11 @@ Start an authorized red-team session:
   decepticon --resume=<thread-id>   Resume a specific thread
 
 Manage the stack and installation:
-  decepticon status                 Show running services (--json for scripts)
-  decepticon logs langgraph         Follow the agent service logs
-  decepticon doctor                 Diagnose the installation (--json for CI)
-  decepticon update                 Check for updates and apply them
-  decepticon stop                   Stop all services (a CLI exit keeps them
+  hirbaa status                 Show running services (--json for scripts)
+  hirbaa logs langgraph         Follow the agent service logs
+  hirbaa doctor                 Diagnose the installation (--json for CI)
+  hirbaa update                 Check for updates and apply them
+  hirbaa stop                   Stop all services (a CLI exit keeps them
                                     running so the next start is fast)
 
 Run 'decepticon <command> --help' for details on a command.`,

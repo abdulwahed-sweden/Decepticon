@@ -21,7 +21,7 @@ type TranscriptMessage struct {
 	Content string // best-effort text rendering of the message content
 }
 
-// ThreadState carries what `decepticon logs` replays and what later
+// ThreadState carries what `hirbaa logs` replays and what later
 // engagement-facing commands (doctor/cancel) need from the run.
 type ThreadState struct {
 	ThreadID        string

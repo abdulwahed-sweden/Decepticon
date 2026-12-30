@@ -26,11 +26,11 @@ both (Codex and Claude Code).
 The skill teaches a coding agent how to connect to a running
 Decepticon instance: check status and health, read logs, and operate
 interactive engagement sessions. MCP is an optional integration.`,
-	Example: `  decepticon skill install                    Install for Claude Code and Codex
-  decepticon skill install --client claude    Install for Claude Code only
-  decepticon skill install --client codex     Install for Codex only
-  decepticon skill install --client opencode  Install for OpenCode only
-  decepticon skill install --force            Back up and replace a modified skill`,
+	Example: `  hirbaa skill install                    Install for Claude Code and Codex
+  hirbaa skill install --client claude    Install for Claude Code only
+  hirbaa skill install --client codex     Install for Codex only
+  hirbaa skill install --client opencode  Install for OpenCode only
+  hirbaa skill install --force            Back up and replace a modified skill`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		skillOptions.Version = version
