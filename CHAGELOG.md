@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed a concise README with essential project documentation and license links ([PR #2](https://github.com/abdulwahed-sweden/Decepticon/pull/2)).
+
 - Proposed downstream README identity and removal of inherited promotional material; no runtime or architecture changes ([PR #1](https://github.com/abdulwahed-sweden/Decepticon/pull/1)).
 
 - Proposed isolation of the Python checkpoint migrator's Cargo dependencies so migration changes preserve existing Work graph pins ([PR #2053](https://github.com/BitterSecurity/Decepticon/pull/2053)).
