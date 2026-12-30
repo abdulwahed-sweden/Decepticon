@@ -32,9 +32,7 @@ class Changes(NamedTuple):
 def repository_pattern(repo: str) -> re.Pattern[str]:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("expected owner/repository")
-    return re.compile(
-        rf"\[PR #(\d+)\]\(https://github\.com/{re.escape(repo)}/pull/\1\)"
-    )
+    return re.compile(rf"\[PR #(\d+)\]\(https://github\.com/{re.escape(repo)}/pull/\1\)")
 
 
 def merged_prs(repo: str) -> list[dict[str, Any]]:

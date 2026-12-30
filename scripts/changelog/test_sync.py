@@ -118,9 +118,7 @@ def test_merged_prs_rejects_repeated_page_rows(monkeypatch):
 
 
 def test_merge_order_preserves_history_and_is_idempotent():
-    original = (
-        "# History\n\n## [Unreleased]\n\n- Existing ([PR #10](https://github.com/BitterSecurity/Decepticon/pull/10)).\n\n## [1.4.0]\nHistory.\n"
-    )
+    original = "# History\n\n## [Unreleased]\n\n- Existing ([PR #10](https://github.com/BitterSecurity/Decepticon/pull/10)).\n\n## [1.4.0]\nHistory.\n"
     rows = [
         row(12, "2026-12-16T12:02:00Z"),
         row(11),

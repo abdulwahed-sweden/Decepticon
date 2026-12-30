@@ -28,6 +28,7 @@ log = logging.getLogger("decepticon.telemetry.exporter")
 # wire format matches the gateway's plain application/json ingest).
 Transport = Callable[[str, bytes], None]
 
+
 def _disabled_transport(_url: str, _body: bytes) -> None:
     """External usage telemetry transport is intentionally unavailable."""
     return
