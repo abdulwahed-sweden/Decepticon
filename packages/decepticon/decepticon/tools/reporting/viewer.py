@@ -58,6 +58,11 @@ class ViewerHandler(BaseHTTPRequestHandler):
             "/api/threat-models": self._threat_models,
         }
 
+        if path == "/":
+            # The viewer is a JSON API; the root lists what it serves.
+            self._respond(200, {"service": "engagement viewer", "routes": list(routes)})
+            return
+
         handler = routes.get(path)
         if handler:
             try:
