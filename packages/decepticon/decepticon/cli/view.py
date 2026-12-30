@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 from pathlib import Path
 
 from decepticon.tools.reporting.viewer import start_viewer
@@ -20,7 +21,9 @@ EXIT_CONFIG = 2
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="decepticon-cli view",
-        description="Open a local read-only dashboard for an engagement workspace.",
+        description=(
+            "Serve a local read-only JSON API for an engagement workspace until interrupted."
+        ),
     )
     parser.add_argument(
         "workspace",
@@ -39,6 +42,14 @@ def _build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true", help="Print the connection envelope as JSON."
     )
     return parser
+
+
+def _serve_until_interrupted() -> None:
+    """Keep the process alive: the viewer server runs on a daemon thread."""
+    try:
+        threading.Event().wait()
+    except KeyboardInterrupt:
+        pass
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,10 +71,12 @@ def main(argv: list[str] | None = None) -> int:
         open_browser=not args.no_open,
     )
     if args.json:
-        print(json.dumps(result, indent=2, default=str))
+        print(json.dumps(result, indent=2, default=str), flush=True)
     else:
         print(f"Decepticon viewer: {result['url']}")
-        print(f"Workspace: {result['workspace']}")
+        print(f"Workspace: {result['workspace']}", flush=True)
+    print("Serving until interrupted (Ctrl-C to stop).", file=sys.stderr, flush=True)
+    _serve_until_interrupted()
     return EXIT_OK
 
 
