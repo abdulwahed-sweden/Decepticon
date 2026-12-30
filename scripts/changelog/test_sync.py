@@ -13,25 +13,31 @@ sync = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sync)
 
 
-def row(number, merged="2026-12-16T12:00:00Z", title="Fix [scope]", labels=()):
+def row(
+    number, merged="2026-12-16T12:00:00Z", title="Fix [scope]", labels=(), repo=sync.UPSTREAM_REPO
+):
     return {
         "number": number,
         "mergedAt": merged,
         "title": title,
-        "url": f"https://github.com/BitterSecurity/Decepticon/pull/{number}",
+        "url": f"https://github.com/{repo}/pull/{number}",
         "labels": [{"name": label} for label in labels],
     }
+
+
+def generate_upstream(text, rows):
+    return sync.generate(text, rows, repo=sync.UPSTREAM_REPO)
 
 
 def test_before_qualification_requires_clean_history(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     history = tmp_path / "CHAGELOG.md"
-    original = "## [Unreleased]\n\n- Proposed work ([PR #2](url)).\n"
+    original = "## [Unreleased]\n\n- Proposed work ([PR #2](https://github.com/BitterSecurity/Decepticon/pull/2)).\n"
     history.write_text(original)
     source = tmp_path / "merged.json"
     monkeypatch.setattr(sync, "__file__", str(tmp_path / "scripts/changelog/sync.py"))
-    args = ["sync.py", "--input", str(source)]
+    args = ["sync.py", "--repo", sync.UPSTREAM_REPO, "--input", str(source)]
     for pending in ([row(2)], [row(3)]):
         source.write_text(json.dumps(pending))
         monkeypatch.setattr(sys, "argv", [*args, "--check"])
@@ -113,7 +119,7 @@ def test_merged_prs_rejects_repeated_page_rows(monkeypatch):
 
 def test_merge_order_preserves_history_and_is_idempotent():
     original = (
-        "# History\n\n## [Unreleased]\n\n- Existing ([PR #10](url)).\n\n## [1.4.0]\nHistory.\n"
+        "# History\n\n## [Unreleased]\n\n- Existing ([PR #10](https://github.com/BitterSecurity/Decepticon/pull/10)).\n\n## [1.4.0]\nHistory.\n"
     )
     rows = [
         row(12, "2026-12-16T12:02:00Z"),
@@ -122,16 +128,16 @@ def test_merge_order_preserves_history_and_is_idempotent():
         row(10),
         row(9, "2026-12-15T07:45:51Z"),
     ]
-    output, added, corrected = sync.generate(original, rows)
+    output, added, corrected = generate_upstream(original, rows)
     assert added == [12, 11]
     assert corrected == []
     assert output.index("[PR #12]") < output.index("[PR #11]") < output.index("[PR #10]")
     assert output.endswith("## [1.4.0]\nHistory.\n")
-    assert sync.generate(output, rows) == (output, [], [])
+    assert generate_upstream(output, rows) == (output, [], [])
 
 
 def test_skips_labeled_and_unmerged_prs():
-    output, added, corrected = sync.generate(
+    output, added, corrected = generate_upstream(
         "## [Unreleased]\n\n", [row(20, labels=("skip-changelog",)), row(21, merged=None)]
     )
     assert output == "## [Unreleased]\n\n"
@@ -140,7 +146,7 @@ def test_skips_labeled_and_unmerged_prs():
 
 
 def test_unlabeled_mechanical_sync_does_not_generate_another_sync_entry():
-    changes = sync.generate(
+    changes = generate_upstream(
         "## [Unreleased]\n\n",
         [
             row(70, title="docs(changelog): sync Windows work path changes"),
@@ -154,15 +160,15 @@ def test_unlabeled_mechanical_sync_does_not_generate_another_sync_entry():
 
 def test_rejects_malformed_heading_and_untrusted_url():
     with pytest.raises(ValueError, match="exactly one"):
-        sync.generate("## [Unreleased]\n## [Unreleased]\n", [])
+        generate_upstream("## [Unreleased]\n## [Unreleased]\n", [])
     invalid = row(30)
     invalid["url"] = "https://example.com/30"
     with pytest.raises(ValueError, match="unexpected PR URL"):
-        sync.generate("## [Unreleased]\n", [invalid])
+        generate_upstream("## [Unreleased]\n", [invalid])
 
 
 def test_normalizes_title_without_changing_existing_text():
-    output, added, corrected = sync.generate(
+    output, added, corrected = generate_upstream(
         "## [Unreleased]\n\nold\n", [row(40, title="Fix  [scope]\n and  path")]
     )
     assert added == [40]
@@ -173,7 +179,7 @@ def test_normalizes_title_without_changing_existing_text():
 
 
 def test_architecture_inventory_pr_keeps_its_historical_title():
-    changes = sync.generate(
+    changes = generate_upstream(
         "## [Unreleased]\n\n",
         [row(1845, title="docs(architecture): record the A1 system map")],
     )
@@ -200,12 +206,12 @@ def test_corrects_only_merged_unreleased_proposals_and_preserves_exact_history()
         row(52, labels=("skip-changelog",)),
         row(53),
     ]
-    changes = sync.generate(original, rows)
+    changes = generate_upstream(original, rows)
     assert changes.added == []
     assert changes.corrected == [50]
     assert changes.text == original.replace("- Proposed old work ", "- Merged old work ")
     assert changes.text.count("[PR #50]") == 1
-    assert sync.generate(changes.text, rows) == (changes.text, [], [])
+    assert generate_upstream(changes.text, rows) == (changes.text, [], [])
 
 
 def test_corrects_existing_entry_without_adding_it_twice():
@@ -213,7 +219,7 @@ def test_corrects_existing_entry_without_adding_it_twice():
         "## [Unreleased]\n\n"
         "- Proposed current work ([PR #60](https://github.com/BitterSecurity/Decepticon/pull/60)).\n"
     )
-    changes = sync.generate(original, [row(60)])
+    changes = generate_upstream(original, [row(60)])
     assert changes.added == []
     assert changes.corrected == [60]
     assert changes.text == original.replace("- Proposed ", "- Merged ")
@@ -223,3 +229,42 @@ def test_repository_keeps_one_root_changelog() -> None:
     root = Path(__file__).resolve().parents[2]
     histories = sorted(path.name for path in root.iterdir() if "gelog" in path.name.lower())
     assert histories == ["CHAGELOG.md"]
+
+
+def test_downstream_pr_numbers_do_not_collide_with_upstream_history():
+    upstream = sync.UPSTREAM_REPO
+    downstream = sync.DEFAULT_REPO
+    original = (
+        "## [Unreleased]\n\n"
+        f"- Proposed upstream ([PR #7](https://github.com/{upstream}/pull/7)).\n"
+        f"- Proposed downstream ([PR #7](https://github.com/{downstream}/pull/7)).\n"
+        f"- Upstream work ([PR #8](https://github.com/{upstream}/pull/8)).\n"
+        "\n## [1.4.0]\nHistory.\n"
+    )
+    rows = [row(7, repo=downstream), row(8, repo=downstream)]
+    changes = sync.generate(original, rows)
+    assert changes.corrected == [7]
+    assert changes.added == [8]
+    assert f"- Proposed upstream ([PR #7](https://github.com/{upstream}/pull/7))." in changes.text
+    assert f"- Merged downstream ([PR #7](https://github.com/{downstream}/pull/7))." in changes.text
+    assert changes.text.endswith("## [1.4.0]\nHistory.\n")
+    assert sync.generate(changes.text, rows) == (changes.text, [], [])
+
+
+def test_downstream_rejects_mismatched_metadata_before_status_correction():
+    repo = sync.DEFAULT_REPO
+    original = f"## [Unreleased]\n\n- Proposed work ([PR #7](https://github.com/{repo}/pull/7)).\n"
+    with pytest.raises(ValueError, match="unexpected PR URL"):
+        sync.generate(original, [row(7, repo=sync.UPSTREAM_REPO)])
+
+
+def test_downstream_cli_default_reports_local_history(tmp_path: Path, monkeypatch):
+    history = tmp_path / "CHAGELOG.md"
+    original = "## [Unreleased]\n\n"
+    history.write_text(original)
+    source = tmp_path / "merged.json"
+    source.write_text(json.dumps([row(1, repo=sync.DEFAULT_REPO)]))
+    monkeypatch.setattr(sync, "__file__", str(tmp_path / "scripts/changelog/sync.py"))
+    monkeypatch.setattr(sys, "argv", ["sync.py", "--input", str(source)])
+    sync.main()
+    assert f"https://github.com/{sync.DEFAULT_REPO}/pull/1" in history.read_text()
