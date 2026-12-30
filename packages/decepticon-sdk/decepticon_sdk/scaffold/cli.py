@@ -22,8 +22,8 @@ import typer
 from decepticon_sdk.scaffold.templates import TEMPLATES, pyproject_for
 
 app = typer.Typer(
-    name="decepticon-sdk",
-    help="Decepticon plugin author SDK — scaffold + utilities.",
+    name="hirbaa-sdk",
+    help="Hirbaa plugin author SDK — scaffold + utilities.",
     no_args_is_help=True,
 )
 

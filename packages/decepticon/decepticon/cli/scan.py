@@ -72,7 +72,7 @@ EXIT_INTERNAL = 3
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="decepticon-cli scan",
+        prog="hirbaa-cli scan",
         description="Run a headless Decepticon DAST engagement.",
     )
     p.add_argument(

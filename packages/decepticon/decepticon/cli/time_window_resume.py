@@ -19,7 +19,7 @@ def _client(url: str):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="decepticon-cli time-window-resume",
+        prog="hirbaa-cli time-window-resume",
         description="Resume engagement runs paused outside their RoE time window.",
     )
     parser.add_argument(

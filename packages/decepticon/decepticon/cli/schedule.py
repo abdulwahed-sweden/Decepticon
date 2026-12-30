@@ -22,7 +22,7 @@ def _client(url: str):
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="decepticon-cli schedule",
+        prog="hirbaa-cli schedule",
         description="Schedule engagement runs via the LangGraph server's cron.",
     )
     parser.add_argument(
