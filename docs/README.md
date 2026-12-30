@@ -1,82 +1,41 @@
 # Documentation index
 
-Start with the maintained guides below. Design notes, proposals, and dated
-verification records describe their own revision; they are not installation
-instructions or evidence that a change has shipped. Released behavior is recorded
-in the root [CHAGELOG.md](../CHAGELOG.md).
+Start here. Guides describe the inherited project; proposals and dated evidence are not release claims.
 
 ## Use Decepticon
 
-| Task | Guide |
-| --- | --- |
-| Install and start | [Getting started](getting-started.md), [setup](setup-guide.md) |
-| Use the terminal | [CLI reference](cli-reference.md), [runtime controls](runtime-controls.md) |
-| Operate an engagement | [Engagement workflow](engagement-workflow.md), [RoE provisioning](roe-provisioning.md) |
-| Observe Blue Cell | [Blue Cell](features/blue-cell.md) |
-| Use a coding agent | [External agents and CLI wrapper skill](integrations/external-agents.md) |
-| Integrate Python packages | [Library usage](library-usage.md), [consumer guide](library-consumer-guide.md) |
-| Configure models | [Models](models.md) |
+- [Getting started](getting-started.md) and [setup](setup-guide.md)
+- [CLI reference](cli-reference.md) and [runtime controls](runtime-controls.md)
+- [Engagement workflow](engagement-workflow.md), [rules of engagement](roe-provisioning.md) and [Blue Cell](features/blue-cell.md)
+- [Model configuration](models.md), [external agents](integrations/external-agents.md) and [library usage](library-usage.md) ([consumer guide](library-consumer-guide.md))
 
 ## Develop and extend
 
-| Task | Guide |
-| --- | --- |
-| Find the source | [Repository layout](#repository-layout), [contributor architecture](contributor-architecture.md) |
-| Contribute and verify | [Contributing](../CONTRIBUTING.md), [testing](testing.md), [Make targets](makefile-reference.md) |
-| Extend agents, workflows, or clients | [Extension contract](design/extension-contract.md) |
-| Author runtime knowledge | [Skill schema](skill-schema.md), [Skillogy](skillogy.md) |
-| Author business workflows | [Workflow authoring](design/workflow-authoring.md) |
-| Build plugins | [Plugin author guide](plugin-author-guide.md) |
-| Understand runtime design | [Architecture](architecture.md), [architecture decisions](adr/README.md) |
-| Evaluate a local-first Rust port | [Proposed architecture](design/2026-11-16-local-first-rust.md), [storage/framework research](research/2026-11-16-agent-storage-frameworks.md) |
-| Qualify a release | [Release policy](../RELEASE.md), [release evidence](releases/) |
-
-Runtime knowledge lives under
-`packages/decepticon/decepticon/skills/**/SKILL.md`. Source Quantum reads that
-tree in process through `DecepticonSkillsMiddleware`. The Python package path
-can index the same tree with Skillogy.
-The external-agent skill teaches a host coding agent to operate the installed
-CLI; it is a separate distribution surface, documented in the integration guide.
-Business processes use `WORKFLOW.md` under the framework workflow catalog.
+- [Contributing](../CONTRIBUTING.md), [testing](testing.md) and [Make targets](makefile-reference.md)
+- [Architecture](architecture.md), [contributor architecture](contributor-architecture.md) and [ADRs](adr/README.md)
+- [Extension contract](design/extension-contract.md), [skill schema](skill-schema.md), [Skillogy](skillogy.md), [workflow authoring](design/workflow-authoring.md) and [plugin guide](plugin-author-guide.md)
+- [Release policy](../RELEASE.md), [changelog](../CHAGELOG.md) and [release evidence](releases/)
 
 ## Repository layout
 
-| Directory | Responsibility |
+| Path | Purpose |
 | --- | --- |
-| `packages/decepticon-core/` | Shared types and contracts |
-| `packages/decepticon/` | Agent framework, tools, runtime knowledge, workflow catalog |
-| `packages/decepticon-sdk/` | Client SDK |
-| `runtime/quantum-agent/` | Quantum Agent server, `work_server`, and MCP binary |
-| `clients/launcher/` | Installed Go launcher |
-| `clients/cli/` | Interactive Ink terminal UI |
-| `clients/desktop/` | Tauri work shell; not in the OSS installer |
-| `clients/shared/` | Shared client libraries |
-| `skills/` | External coding-agent wrapper skills; separate from runtime Skillogy knowledge |
-| `benchmark/` | Benchmarks, including the canonical `benchmark.terminal_bench` adapter |
-| `containers/`, `config/` | Container builds and runtime configuration |
-| `scripts/` | Installer and development utilities |
-| `docs/` | Guides, decisions, research, and verification records |
+| `packages/` | Python core, framework and SDK |
+| `runtime/quantum-agent/` | Rust runtime and server |
+| `clients/` | Go launcher, TypeScript CLI, desktop shell and shared libraries |
+| `skills/` | External client wrapper skills, separate from runtime knowledge |
+| `containers/`, `config/` | Container builds and configuration |
+| `scripts/` | Installer and maintenance utilities |
+| `benchmark/`, `tests/` | Evaluation and verification |
+| `docs/` | Guides and historical records |
 
-The deprecated Electron shell has been retired. Start the terminal with
-`decepticon start`.
-Host Desktop integration contracts in the launcher are separate from that
-retired Electron package and remain supported.
+The upstream published Python release and source Quantum runtime are distinct. Neither has been independently qualified for this edition. The desktop shell is not part of the upstream OSS installer; the legacy Electron shell is retired.
 
 ## Historical and supporting records
 
-- [Archive](archive/README.md): completed migration notes retained for provenance.
-- [Design](design/): contracts and design investigations; the extension contract
-  is the current extension entry point.
-- [Proposals](proposals/): proposed approaches, not promises of current behavior.
-- [Research](research/): investigations and observations tied to their dates.
-- [Verification](verification/), [validation](validation/), and [releases](releases/):
-  evidence for specific source revisions and environments.
-- [Superpowers](superpowers/): historical planning artifacts, not the current
-  contributor workflow. Follow the extension contract for current development.
+- [Archive](archive/README.md), [design](design/), [proposals](proposals/) and [research](research/)
+- [Local-first Rust proposal](design/2026-11-16-local-first-rust.md) and [storage research](research/2026-11-16-agent-storage-frameworks.md)
+- [Verification](verification/), [validation](validation/), [releases](releases/) and [historical plans](superpowers/)
+- [2026-10-27 documentation audit](verification/2026-10-27-main-content-audit.md)
 
-Retain ADRs and release/security evidence. Move or remove historical material
-only after checking its callers and updating maintained links.
-
-The [2026-10-27 main-content audit](verification/2026-10-27-main-content-audit.md)
-records source-backed corrections and its verification scope. It is not a claim
-that every historical artifact or technical skill was requalified.
+Preserve architecture decisions, evidence and historical attribution. Check references before moving or deleting records.

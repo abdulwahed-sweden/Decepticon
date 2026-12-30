@@ -1,6 +1,6 @@
 # Product goal: Rust backend and Quantum Agent runtime migration
 
-Status: in progress — top-level product implementation goal.
+Inherited upstream implementation plan. This document describes the original project goals; it is not a release commitment for this downstream edition.
 
 The architecture, stages, data migration, switch gate, and desktop product that
 carry out this goal are specified in the consolidated design:

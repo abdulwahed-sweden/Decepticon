@@ -1,7 +1,3 @@
-> First contribution? [Request a vouch](https://github.com/BitterSecurity/Decepticon/discussions/new?category=vouch-request)
-> in your own words and wait for maintainer approval **before submitting**, including drafts.
-> [Unvouched PRs close automatically](https://github.com/BitterSecurity/Decepticon/blob/main/CONTRIBUTING.md#first-time-contributors).
-
 ## Summary
 
 <!--
@@ -39,7 +35,7 @@ for a review. See
 Per [QUALITY_BAR §Hard limits](../docs/QUALITY_BAR.md#hard-limits): ≤ 400 runtime-code lines, ≤ 10 files, 1 logical concern. `docs/**`, `tests/**`, `.github/**`, `.semgrep/**` are excluded.
 
 - [ ] My diff fits the budget.
-- [ ] **Or** I am requesting `large-diff-approved` from `@PurpleCHOIms` because:
+- [ ] **Or** I am requesting `large-diff-approved` from the maintainer because:
 
 <!-- Justify the size if you ticked the second box. -->
 
@@ -60,17 +56,6 @@ For a change to existing code, name the affected behavior that should stay
 the same. Run the same focused check with the same expected result on the base
 and proposed revisions, and record the outcome on each. If you could not run
 the baseline, say what remains unverified.
-
-<!--
-Example that meets the bar:
-
-> Brought the stack up with `make dev`, ran `make cli`, executed an
-> engagement against `target=10.0.2.4` with `profile=AUTOBANK`. The
-> new c2_tier=short_haul field propagated through to Sliver implant
-> generation (verified via sliver-client implants — output attached).
-> Confirmed c2_tier=long_haul produces a DNS implant. `make smoke`
-> healthy on a clean volume.
--->
 
 ## Testing
 

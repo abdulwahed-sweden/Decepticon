@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed a shorter documentation index and consolidated contributor guidance with downstream-specific reporting and review information ([PR #4](https://github.com/abdulwahed-sweden/Decepticon/pull/4)).
+
 - Proposed retiring duplicate inherited README content while preserving translation paths and upstream attribution ([PR #3](https://github.com/abdulwahed-sweden/Decepticon/pull/3)).
 
 - Proposed a concise README with essential project documentation and license links ([PR #2](https://github.com/abdulwahed-sweden/Decepticon/pull/2)).
