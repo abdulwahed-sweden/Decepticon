@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed retiring duplicate inherited README content while preserving translation paths and upstream attribution ([PR #3](https://github.com/abdulwahed-sweden/Decepticon/pull/3)).
+
 - Proposed a concise README with essential project documentation and license links ([PR #2](https://github.com/abdulwahed-sweden/Decepticon/pull/2)).
 
 - Proposed downstream README identity and removal of inherited promotional material; no runtime or architecture changes ([PR #1](https://github.com/abdulwahed-sweden/Decepticon/pull/1)).
