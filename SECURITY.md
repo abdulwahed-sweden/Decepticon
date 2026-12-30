@@ -2,96 +2,34 @@
 
 ## Supported Versions
 
-Security updates are provided for the release line of the
-[latest final OSS release](https://github.com/BitterSecurity/Decepticon/releases/latest).
-Older release lines do not receive security fixes. Drafts, prereleases and
-`main` are not final releases; a fix on `main` does not update an installed
-version.
+This downstream edition has no independently verified supported release policy. Upstream releases and fixes are tracked separately. A commit on `main` is not a published release.
 
 ## Reporting a Vulnerability
 
-**Do not open a public GitHub issue for security vulnerabilities.**
+Do not publish vulnerabilities, credentials, private targets or reproduction artifacts in public issues or PRs.
 
-If you discover a security vulnerability in Decepticon, please report it
-responsibly:
+Use this repository's [private vulnerability reporting](https://github.com/abdulwahed-sweden/Decepticon/security/advisories/new) if available. If unavailable, request a private reporting channel from the maintainer without disclosing sensitive details. No fallback email address has been confirmed for this edition.
 
-1. **GitHub Security Advisories** (preferred): Use [GitHub's private
-   vulnerability reporting](https://github.com/BitterSecurity/Decepticon/security/advisories/new)
-   (Security Advisories → "Report a vulnerability") to submit a report
-   directly. If this link returns a 404, the feature may be pending
-   enablement — use the email method below instead.
-
-2. **Email** (fallback): Contact the maintainers at **markus@decepticon.red**
-   with:
-   - Description of the vulnerability
-   - Steps to reproduce
-   - Potential impact assessment
-   - Suggested fix (if any)
+Include the affected revision, impact and a minimal safe reproduction.
 
 ## Response Timeline
 
-- **Acknowledgment**: Within 48 hours
-- **Triage / initial assessment**: Within 7 days
-- **Fix or mitigation**: Dependent on severity, typically within 30 days
+No response or remediation deadline has been established for this edition.
 
 ## Coordinated Disclosure
 
-We follow a coordinated disclosure process:
-
-- Reporters are asked to give maintainers a reasonable period to investigate
-  and ship a fix before any public disclosure.
-- Maintainers will work with the reporter to agree on a disclosure timeline
-  appropriate to the severity and complexity of the issue.
-- We are happy to credit reporters for responsibly disclosed vulnerabilities.
-  If you prefer to remain anonymous, let us know and we will respect that.
+Allow reasonable time for investigation and coordinate disclosure with the maintainer. Do not expose private information.
 
 ## Scope
 
-**In scope:**
-
-- The Decepticon codebase in this repository (agent logic, orchestration,
-  sandboxing, credential handling, insecure default configurations).
-- The autonomous Decepticon agent itself, including its behavior and
-  guardrails.
-- Docker container security issues (privilege escalation, network isolation
-  bypass).
-- Dependency vulnerabilities that directly affect Decepticon.
-
-**Out of scope:**
-
-- Target systems that Decepticon is designed to test against — that is its
-  intended purpose, not a vulnerability.
-- General security best practices or hardening suggestions (open a regular
-  issue instead).
-- Vulnerabilities in third-party services not bundled with Decepticon.
+Reports concerning the repository, its dependencies, isolation, credential handling and authorization controls are welcome. Obtain separate authorization for any testing outside your own controlled environment.
 
 ## Safe Harbor
 
-We support good-faith security research and will not pursue or support legal
-action against researchers who, in good faith, discover and report
-vulnerabilities in accordance with this policy. This safe harbor explicitly
-covers testing the **autonomous Decepticon agent itself** — probing its
-behavior and guardrails in good faith is authorized and will not be pursued
-legally, provided you stay within the rules below.
+Do not interpret this document as authorization to access third-party systems. Work within explicit written authorization and applicable law; avoid service disruption, privacy violations, unauthorized data access and social engineering. Contact the maintainer before testing if scope is unclear.
 
-To qualify for safe harbor, you must:
-
-- Act in good faith and avoid privacy violations, data destruction, and any
-  interruption or degradation of services.
-- Not access, modify, or exfiltrate data that does not belong to you.
-- Not perform social engineering, phishing, or physical attacks against the
-  maintainers, contributors, or users.
-- Comply with all applicable laws.
-- Give maintainers reasonable time to remediate before public disclosure, as
-  described in the Coordinated Disclosure section above.
-
-Activity conducted consistently with this policy is considered authorized.
-If in doubt about whether a specific test is in scope, ask first via the
-reporting channels above.
+The [upstream policy](https://github.com/BitterSecurity/Decepticon/blob/main/SECURITY.md) belongs to its original maintainers and does not establish commitments for this edition.
 
 ## Responsible Use
 
-Decepticon is an offensive security tool designed for **authorized** red team
-engagements only. Users are responsible for ensuring they have proper
-authorization before using Decepticon against any target. See the
-[LICENSE](LICENSE) for terms of use.
+Use only in explicitly authorized, controlled security assessments. See [LICENSE](LICENSE).

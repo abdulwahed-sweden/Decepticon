@@ -52,9 +52,10 @@ Examples of representing the community:
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders at **purpleailab@gmail.com**.
-All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior should be
+reported privately to the maintainer. If no private contact has been confirmed,
+request one without disclosing sensitive information. Do not send reports to
+unrelated upstream addresses.
 
 ## Enforcement Guidelines
 
