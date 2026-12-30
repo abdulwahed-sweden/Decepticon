@@ -31,7 +31,7 @@ PROFILES_ALL  := --profile cli --profile c2-sliver
 # build.context at the checkout. workspace/ stays a real directory
 # (engagement bind mount).
 DOGFOOD_HOME  := $(CURDIR)/.dogfood
-LAUNCHER_BIN  := clients/launcher/bin/decepticon
+LAUNCHER_BIN  := clients/launcher/bin/hirbaa
 
 # Match the launcher's explicit Compose project without interpolating the
 # environment-controlled stack/project name into Make's shell source.
@@ -176,7 +176,7 @@ dogfood: launcher
 launcher:
 	cd clients/launcher && go build \
 		-ldflags '-X github.com/BitterSecurity/Decepticon/clients/launcher/cmd.version=dev' \
-		-o bin/decepticon
+		-o bin/hirbaa
 
 ## Compose-only smoke (no launcher, no onboard wizard) — fastest possible
 ## release-shape check. Replicates only the launcher's compose Up step:

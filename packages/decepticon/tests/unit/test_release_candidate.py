@@ -20,7 +20,7 @@ ASSETS = (
     "config-checksums.txt",
     "agent-skill-checksums.txt",
     *(
-        f"decepticon-{os_name}-{arch}{suffix}"
+        f"hirbaa-{os_name}-{arch}{suffix}"
         for os_name, suffix in (("darwin", ""), ("linux", ""), ("windows", ".exe"))
         for arch in ("amd64", "arm64")
     ),

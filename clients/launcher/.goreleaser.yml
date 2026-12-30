@@ -1,16 +1,16 @@
 version: 2
 
-project_name: decepticon
+project_name: hirbaa
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: decepticon
+  - id: hirbaa
     dir: .
     main: ./main.go
-    binary: decepticon
+    binary: hirbaa
     env:
       - CGO_ENABLED=0
     # One artifact per OS/arch: Linux, macOS and Windows on amd64 + arm64.
@@ -29,15 +29,15 @@ builds:
 archives:
   - id: binaries
     format: binary
-    name_template: "decepticon-{{ .Os }}-{{ .Arch }}"
+    name_template: "hirbaa-{{ .Os }}-{{ .Arch }}"
 
 checksum:
   name_template: "checksums.txt"
 
 release:
   github:
-    owner: BitterSecurity
-    name: Decepticon
+    owner: abdulwahed-sweden
+    name: Hirbaa
   # The candidate is invisible to update checks until an operator qualifies
   # its artifacts and dispatches publication for the exact tag.
   draft: true
