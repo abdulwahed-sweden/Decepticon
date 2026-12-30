@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed keeping the local engagement viewer serving until interrupted and answering its root URL with a route index instead of a 404 ([PR #18](https://github.com/abdulwahed-sweden/Hirbaa/pull/18)).
+
 - Merged aligning stale telemetry tests with the disabled-telemetry behavior, restoring formatting and pointing issue templates and environment guidance at this edition ([PR #10](https://github.com/abdulwahed-sweden/Decepticon/pull/10)).
 
 - Merged repository-scoped changelog synchronization so downstream PR numbers cannot change inherited upstream history ([PR #8](https://github.com/abdulwahed-sweden/Decepticon/pull/8)).
