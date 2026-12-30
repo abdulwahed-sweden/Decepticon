@@ -47,7 +47,6 @@ jobs:
     outputs:
       python: ${{ steps.app.outputs.python }}
       cli: ${{ steps.app.outputs.cli }}
-      desktop: ${{ steps.app.outputs.desktop }}
       windows-store: ${{ steps.app.outputs.windows-store }}
       windows-attach: ${{ steps.app.outputs.windows-attach }}
       security-qualification: ${{ steps.qualifications.outputs.security }}
@@ -103,14 +102,6 @@ jobs:
               - 'clients/shared/**'
               - 'package.json'
               - 'package-lock.json'
-              - '.github/workflows/ci.yml'
-            desktop:
-              - 'clients/desktop/**'
-              - 'runtime/quantum-agent/**'
-              - 'scripts/desktop/**'
-              - 'package.json'
-              - 'package-lock.json'
-              - '.github/workflows/desktop-windows-package.yml'
               - '.github/workflows/ci.yml'
             windows-store:
               - 'runtime/quantum-agent/src/work_store.rs'
@@ -799,14 +790,6 @@ jobs:
             rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 \
             -color
 
-  desktop-qualification:
-    name: Desktop qualification
-    needs: changes
-    if: needs.changes.outputs.desktop == 'true'
-    uses: ./.github/workflows/desktop-windows-package.yml
-    with:
-      target_sha: ${{ github.sha }}
-
   security-qualification:
     name: Independent security qualification
     needs: changes
@@ -862,7 +845,6 @@ jobs:
       - security
       - telemetry
       - actionlint
-      - desktop-qualification
       - security-qualification
       - work-store-qualification
       - work-attach-qualification
@@ -873,11 +855,10 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           RUST_SELECTED: ${{ needs.changes.outputs.rust }}
-          DESKTOP_SELECTED: ${{ needs.changes.outputs.desktop }}
           SECURITY_SELECTED: ${{ needs.changes.outputs.security-qualification }}
           WINDOWS_STORE_SELECTED: ${{ needs.changes.outputs.windows-store }}
           WINDOWS_ATTACH_SELECTED: ${{ needs.changes.outputs.windows-attach }}
-          REQUIRED_JOBS: '["changes","rust","sandbox-scanner","compose-validate","python","cli","launcher","docker-build","docker-build-arm64","security","telemetry","actionlint","desktop-qualification","security-qualification","work-store-qualification","work-attach-qualification"]'
+          REQUIRED_JOBS: '["changes","rust","sandbox-scanner","compose-validate","python","cli","launcher","docker-build","docker-build-arm64","security","telemetry","actionlint","security-qualification","work-store-qualification","work-attach-qualification"]'
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           bad=$(echo "$RESULTS" | jq -er --argjson required "$REQUIRED_JOBS" '
@@ -892,7 +873,7 @@ jobs:
             echo "::error::$bad required job(s) did not succeed or intentionally skip."
             exit 1
           fi
-          for selection in "rust:$RUST_SELECTED" "desktop-qualification:$DESKTOP_SELECTED" "security-qualification:$SECURITY_SELECTED" "work-store-qualification:$WINDOWS_STORE_SELECTED" "work-attach-qualification:$WINDOWS_ATTACH_SELECTED"; do
+          for selection in "rust:$RUST_SELECTED" "security-qualification:$SECURITY_SELECTED" "work-store-qualification:$WINDOWS_STORE_SELECTED" "work-attach-qualification:$WINDOWS_ATTACH_SELECTED"; do
             job=${selection%%:*}
             selected=${selection#*:}
             if [ "$selected" != "true" ] && [ "$selected" != "false" ]; then
