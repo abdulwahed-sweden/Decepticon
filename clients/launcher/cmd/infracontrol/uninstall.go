@@ -10,10 +10,10 @@ var uninstallCmd = &cobra.Command{
 	Use:   "uninstall",
 	Short: "Remove the infracontrol managed service (reverts to launcher-spawn fallback)",
 	Long: `Stops the service, removes the systemd unit / launchd plist, and
-reloads the init system so a subsequent ` + "`decepticon infracontrol install`" + `
+reloads the init system so a subsequent ` + "`hirbaa infracontrol install`" + `
 starts from a clean state.
 
-If the service was never installed via ` + "`decepticon infracontrol install`" + `,
+If the service was never installed via ` + "`hirbaa infracontrol install`" + `,
 this command is a no-op.`,
 	RunE: runUninstall,
 }
@@ -35,7 +35,7 @@ func runUninstall(_ *cobra.Command, _ []string) error {
 	if err := mgr.Uninstall(); err != nil {
 		return err
 	}
-	ui.Success("infracontrol service removed. Future `decepticon start` will use the launcher-spawn fallback unless reinstalled.")
+	ui.Success("infracontrol service removed. Future `hirbaa start` will use the launcher-spawn fallback unless reinstalled.")
 	return nil
 }
 

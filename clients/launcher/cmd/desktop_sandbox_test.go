@@ -171,7 +171,7 @@ func TestAttachRefusesSharedWorkspaceWithActiveRun(t *testing.T) {
 	fakeBusyThreads(t, thread)
 
 	requireMismatch(t, f.check(nil), f.shared, f.expected, "started outside the launcher",
-		"decepticon cancel "+thread, "decepticon attach decep0")
+		"hirbaa cancel "+thread, "hirbaa attach decep0")
 }
 
 func TestAttachRefusesSharedWorkspaceWhenRunsCannotBeChecked(t *testing.T) {
@@ -188,7 +188,7 @@ func TestAttachRefusesSharedWorkspaceWhenRunsCannotBeChecked(t *testing.T) {
 	}
 	t.Setenv("LANGGRAPH_PORT", address.Port())
 
-	requireMismatch(t, f.check(nil), f.shared, "could not confirm", "decepticon stop", "decepticon attach decep0")
+	requireMismatch(t, f.check(nil), f.shared, "could not confirm", "hirbaa stop", "hirbaa attach decep0")
 }
 
 func TestAttachRefusesSandboxOfAnotherEngagement(t *testing.T) {
@@ -198,7 +198,7 @@ func TestAttachRefusesSandboxOfAnotherEngagement(t *testing.T) {
 		"decepticon-sandbox": {workspace: other, running: true},
 	})
 
-	requireMismatch(t, f.check(nil), other, f.expected, "decepticon stop", "decepticon attach decep0")
+	requireMismatch(t, f.check(nil), other, f.expected, "hirbaa stop", "hirbaa attach decep0")
 }
 
 func TestAttachRefusesSharedSandboxBesideAnotherEngagementsLangGraph(t *testing.T) {
@@ -209,7 +209,7 @@ func TestAttachRefusesSharedSandboxBesideAnotherEngagementsLangGraph(t *testing.
 		"decepticon-langgraph": {workspace: other, running: false},
 	})
 
-	requireMismatch(t, f.check(nil), "langgraph", other, f.expected, "decepticon stop")
+	requireMismatch(t, f.check(nil), "langgraph", other, f.expected, "hirbaa stop")
 }
 
 func TestMountSourceMatchesWorkspaceOnWindows(t *testing.T) {

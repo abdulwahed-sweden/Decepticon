@@ -72,7 +72,7 @@ func WaitForReadiness(parent context.Context, probe func(context.Context) error)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
-			return fmt.Errorf("LangGraph readiness timed out after %s; last observation: %w; inspect the selected consumer route and `decepticon doctor --json`", timeout, lastErr)
+			return fmt.Errorf("LangGraph readiness timed out after %s; last observation: %w; inspect the selected consumer route and `hirbaa doctor --json`", timeout, lastErr)
 		case <-timer.C:
 		}
 	}

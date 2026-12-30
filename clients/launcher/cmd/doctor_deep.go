@@ -22,7 +22,7 @@ func addDeepRuntimeChecksForEngagement(ctx context.Context, report *doctorReport
 		report.Checks = append(report.Checks, doctorCheck{
 			Name: "runtime_deep", Required: false, OK: false,
 			Detail:   fmt.Sprintf("runtime diagnostics skipped: %v", err),
-			Recovery: "Run `decepticon onboard` and retry `decepticon doctor --deep`",
+			Recovery: "Run `hirbaa onboard` and retry `hirbaa doctor --deep`",
 		})
 		return
 	}
@@ -66,11 +66,11 @@ func addDeepRuntimeChecksForEngagement(ctx context.Context, report *doctorReport
 func recoveryHintFor(name string) string {
 	switch name {
 	case "quantum":
-		return "Start the stack with `decepticon start --no-update` and inspect `decepticon logs langgraph`"
+		return "Start the stack with `hirbaa start --no-update` and inspect `hirbaa logs langgraph`"
 	case "kg":
-		return "Set NEO4J_PASSWORD in .env and verify Neo4j with `decepticon start --no-update`"
+		return "Set NEO4J_PASSWORD in .env and verify Neo4j with `hirbaa start --no-update`"
 	case "skillogy":
-		return "Check the skillogy service (`decepticon logs skillogy`); with DECEPTICON_USE_SKILLOGY off the filesystem fallback is active"
+		return "Check the skillogy service (`hirbaa logs skillogy`); with DECEPTICON_USE_SKILLOGY off the filesystem fallback is active"
 	case "sandbox":
 		return "Check the host SANDBOX_URL healthz endpoint; no sandbox command is executed by this probe"
 	default:

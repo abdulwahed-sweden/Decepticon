@@ -16,14 +16,14 @@ var mcpCmd = &cobra.Command{
 	Long: `Expose Decepticon's MCP tools to coding agents over the Model
 Context Protocol (MCP).
 
-Start Decepticon first ('decepticon start'), then point your coding
+Start Decepticon first ('hirbaa start'), then point your coding
 agent at this MCP server so it can drive a running Decepticon
 instance: check status and health, read logs, and follow engagement
 workflows.`,
-	Example: `  decepticon mcp serve             Serve Decepticon MCP tools over stdio
+	Example: `  hirbaa mcp serve             Serve Decepticon MCP tools over stdio
 
-  # Register with Claude Code (run after 'decepticon start'):
-  claude mcp add decepticon -- decepticon mcp serve`,
+  # Register with Claude Code (run after 'hirbaa start'):
+  claude mcp add decepticon -- hirbaa mcp serve`,
 }
 
 var mcpServeCmd = &cobra.Command{
@@ -35,7 +35,7 @@ var mcpServeCmd = &cobra.Command{
 		home := config.DecepticonHome()
 		for _, name := range []string{"docker-compose.yml", ".env"} {
 			if _, err := os.Stat(filepath.Join(home, name)); err != nil {
-				return fmt.Errorf("Decepticon is not installed at %s; run decepticon onboard first: %w", home, err)
+				return fmt.Errorf("Decepticon is not installed at %s; run hirbaa onboard first: %w", home, err)
 			}
 		}
 		return compose.New().RunMCPStdio()

@@ -33,9 +33,9 @@ images and containers, and delete the installation directory
 With --preserve-workspace the engagement workspace data is backed up
 before the installation directory is removed. With --yes all
 confirmation prompts are skipped (useful for scripted teardown).`,
-	Example: `  decepticon remove                        Remove everything after confirmation
-  decepticon remove --preserve-workspace   Back up workspace data before removing
-  decepticon remove --yes                  Remove without confirmation prompts`,
+	Example: `  hirbaa remove                        Remove everything after confirmation
+  hirbaa remove --preserve-workspace   Back up workspace data before removing
+  hirbaa remove --yes                  Remove without confirmation prompts`,
 	RunE: runRemove,
 }
 

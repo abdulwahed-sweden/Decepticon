@@ -59,7 +59,7 @@ func NewWithRuntime(rt runtime.Runtime) *Compose {
 
 // Profiles defines the Docker Compose profile names this launcher
 // recognizes. The shipped catalog (cli + every specialist workload)
-// is the union — `cli` is always activated by `decepticon start`;
+// is the union — `cli` is always activated by `hirbaa start`;
 // the specialist workloads come up on demand through ADR-0006's
 // opscontrol daemon. The launcher keeps the names here as constants
 // only so `down` / `stop` can sweep every container regardless of
@@ -76,7 +76,7 @@ var Profiles = struct {
 	AD:        "ad",
 	Reversing: "reversing",
 	// OpenShell is the standing sandbox-admission gateway. Unlike the
-	// specialist workloads, `decepticon start` activates it alongside
+	// specialist workloads, `hirbaa start` activates it alongside
 	// `cli` so the default `openshell` sandbox provider can admit
 	// engagements out of the box (see internal/openshell).
 	OpenShell: "openshell",
@@ -278,7 +278,7 @@ func (c *Compose) Down() error {
 }
 
 // DownAndPurge tears down containers, networks, and named volumes. Used by
-// `decepticon remove` so a full uninstall doesn't leave gigabytes of
+// `hirbaa remove` so a full uninstall doesn't leave gigabytes of
 // postgres/neo4j data behind.
 func (c *Compose) DownAndPurge() error {
 	args := AllProfiles()

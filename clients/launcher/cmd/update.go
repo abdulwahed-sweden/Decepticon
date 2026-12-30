@@ -29,9 +29,9 @@ The channel defaults to DECEPTICON_CHANNEL in .env (falling back to
 latest); --channel overrides it for this run only. Set AUTO_UPDATE in
 ~/.decepticon/.env or use --no-update to control the launch-time
 update check.`,
-	Example: `  decepticon update                Check for updates and apply them
-  decepticon update --force        Re-sync config files and Docker images
-  decepticon update --channel stable
+	Example: `  hirbaa update                Check for updates and apply them
+  hirbaa update --force        Re-sync config files and Docker images
+  hirbaa update --channel stable
                                    Track the stable (soaked) channel for this run`,
 	RunE: runUpdate,
 }

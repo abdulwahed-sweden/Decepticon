@@ -172,7 +172,7 @@ func applyNeutralizeStockLocalPlaceholders(c *Ctx) (string, error) {
 		key = strings.TrimSpace(key)
 		value = strings.Trim(strings.TrimSpace(value), `"'`)
 		if stock, hit := active[key]; hit && value == stock {
-			lines[i] = "# " + trimmed + "  # neutralized: stock placeholder, run `decepticon onboard` to configure"
+			lines[i] = "# " + trimmed + "  # neutralized: stock placeholder, run `hirbaa onboard` to configure"
 			changed = append(changed, key)
 			delete(c.Env, key)
 		}
@@ -191,7 +191,7 @@ func applyNeutralizeStockLocalPlaceholders(c *Ctx) (string, error) {
 	}
 	return fmt.Sprintf(
 		"Neutralized %d stock placeholder line(s) in .env (%s); backup at %s. "+
-			"Run `decepticon onboard` to configure a provider.",
+			"Run `hirbaa onboard` to configure a provider.",
 		len(changed), strings.Join(changed, ", "), backupPath,
 	), nil
 }

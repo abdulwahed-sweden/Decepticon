@@ -378,7 +378,7 @@ func ValidateAPIKeys(env map[string]string) error {
 			msg.WriteString(fmt.Sprintf("\n  %s: %s", name, reason))
 		}
 	}
-	msg.WriteString("\nRun 'decepticon onboard --reset' to reconfigure credentials.")
+	msg.WriteString("\nRun 'hirbaa onboard --reset' to reconfigure credentials.")
 	return fmt.Errorf("%s", msg.String())
 }
 
@@ -401,28 +401,28 @@ func ValidateAPIKeys(env map[string]string) error {
 func ValidateAuth(env map[string]string) error {
 	if HasUsableProvider(env, "") {
 		if problem := ProfileCoverageProblem(env, ""); problem != "" {
-			return fmt.Errorf("%s\nRun 'decepticon onboard --reset' to reconfigure.", problem)
+			return fmt.Errorf("%s\nRun 'hirbaa onboard --reset' to reconfigure.", problem)
 		}
 		return nil
 	}
 	for _, p := range oauthProviders {
 		if isTruthy(env[p.toggle]) {
-			return fmt.Errorf("%s: %s\nRun 'decepticon onboard --reset' to (re)configure interactively.",
+			return fmt.Errorf("%s: %s\nRun 'hirbaa onboard --reset' to (re)configure interactively.",
 				p.method, ProviderProblem(env, "", p.method))
 		}
 	}
 	for _, m := range strings.Split(env["DECEPTICON_AUTH_PRIORITY"], ",") {
 		if m = strings.TrimSpace(m); m != "" {
 			if problem := ProviderProblem(env, "", m); !strings.HasPrefix(problem, "unknown auth method") {
-				return fmt.Errorf("%s: %s\nRun 'decepticon onboard --reset' to (re)configure interactively.", m, problem)
+				return fmt.Errorf("%s: %s\nRun 'hirbaa onboard --reset' to (re)configure interactively.", m, problem)
 			}
 		}
 	}
 	if hasOllamaSelected(env) {
-		return fmt.Errorf("ollama_local: %s\nSet OLLAMA_API_BASE=http://host.docker.internal:11434 and OLLAMA_MODEL to a pulled tool-capable model in ~/.decepticon/.env, or run 'decepticon onboard --reset'.",
+		return fmt.Errorf("ollama_local: %s\nSet OLLAMA_API_BASE=http://host.docker.internal:11434 and OLLAMA_MODEL to a pulled tool-capable model in ~/.decepticon/.env, or run 'hirbaa onboard --reset'.",
 			ProviderProblem(env, "", "ollama_local"))
 	}
-	return fmt.Errorf("no usable model provider configured (missing or placeholder credentials).\nRun 'decepticon onboard' to configure at least one method.")
+	return fmt.Errorf("no usable model provider configured (missing or placeholder credentials).\nRun 'hirbaa onboard' to configure at least one method.")
 }
 
 // hasOllamaSelected returns true when the user has explicitly opted
@@ -593,7 +593,7 @@ func BackfillEnvFromEmbed(envPath string) ([]string, error) {
 	if len(data) > 0 && !strings.HasSuffix(string(data), "\n") {
 		b.WriteByte('\n')
 	}
-	b.WriteString("\n# --- Backfilled by `decepticon start` (new keys from this release) ---\n")
+	b.WriteString("\n# --- Backfilled by `hirbaa start` (new keys from this release) ---\n")
 	for _, line := range toAppend {
 		b.WriteString(line)
 		b.WriteByte('\n')
@@ -656,12 +656,12 @@ func Get(env map[string]string, key, fallback string) string {
 // line in the .env file.
 //
 // Before ADR-0006 (v1.1.7 and earlier) the OSS .env.example shipped with
-// an active "COMPOSE_PROFILES=c2-sliver" line so `decepticon start`
+// an active "COMPOSE_PROFILES=c2-sliver" line so `hirbaa start`
 // always brought the Sliver C2 container up. ADR-0006 routes every
 // specialist workload (c2-sliver, ad, reversing, …) through the
 // opscontrol daemon; the orchestrator decides when each plane comes up
 // via `ops_start(...)`. A stale active COMPOSE_PROFILES from a v1.1.7-era
-// .env forces those workloads to spawn on every `decepticon start`,
+// .env forces those workloads to spawn on every `hirbaa start`,
 // defeating the dynamic-spawn design and re-introducing the idle-cost +
 // attack-surface that ADR-0006 was meant to remove.
 //

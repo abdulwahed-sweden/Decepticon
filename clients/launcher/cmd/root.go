@@ -26,21 +26,21 @@ var rootCmd = &cobra.Command{
 	Long: ui.RenderBanner() + "\n" + ui.Dim.Render("Autonomous Hacking Agent for Red Team") + `
 
 Start an authorized red-team session:
-  decepticon                        Boot services and open the conversation
+  hirbaa                            Boot services and open the conversation
                                     (first launch runs the onboard wizard)
-  decepticon --continue             Continue the latest session
-  decepticon --resume               Open the interactive session picker
-  decepticon --resume=<thread-id>   Resume a specific thread
+  hirbaa --continue                 Continue the latest session
+  hirbaa --resume                   Open the interactive session picker
+  hirbaa --resume=<thread-id>       Resume a specific thread
 
 Manage the stack and installation:
-  decepticon status                 Show running services (--json for scripts)
-  decepticon logs langgraph         Follow the agent service logs
-  decepticon doctor                 Diagnose the installation (--json for CI)
-  decepticon update                 Check for updates and apply them
-  decepticon stop                   Stop all services (a CLI exit keeps them
+  hirbaa status                     Show running services (--json for scripts)
+  hirbaa logs langgraph             Follow the agent service logs
+  hirbaa doctor                     Diagnose the installation (--json for CI)
+  hirbaa update                     Check for updates and apply them
+  hirbaa stop                       Stop all services (a CLI exit keeps them
                                     running so the next start is fast)
 
-Run 'decepticon <command> --help' for details on a command.`,
+Run 'hirbaa <command> --help' for details on a command.`,
 	CompletionOptions: cobra.CompletionOptions{
 		HiddenDefaultCmd: true,
 	},

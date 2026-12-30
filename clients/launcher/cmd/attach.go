@@ -20,7 +20,7 @@ func resolveEngagementOrList(slug string) (string, error) {
 		return "", fmt.Errorf("scan engagements: %w", err)
 	}
 	if len(entries) == 0 {
-		return "", fmt.Errorf("no engagements yet; run 'decepticon start' to create one")
+		return "", fmt.Errorf("no engagements yet; run 'hirbaa start' to create one")
 	}
 	if slug != "" {
 		for _, entry := range entries {
@@ -48,17 +48,17 @@ var attachCmd = &cobra.Command{
 	Long: `Start the Decepticon services (if needed) and open the interactive
 conversation CLI attached to an existing engagement workspace.
 
-This is the counterpart of 'decepticon start --background': background
+This is the counterpart of 'hirbaa start --background': background
 engagements are prepared without the CLI and attached here later. Supports
-the same --resume/--continue session selection as 'decepticon start'.`,
-	Example: `  decepticon attach my-engagement
-  decepticon attach my-engagement --continue
-  decepticon attach --resume=THREAD_ID my-engagement`,
+the same --resume/--continue session selection as 'hirbaa start'.`,
+	Example: `  hirbaa attach my-engagement
+  hirbaa attach my-engagement --continue
+  hirbaa attach --resume=THREAD_ID my-engagement`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		slug := strings.TrimSpace(args[0])
 		if slug == "" {
-			return fmt.Errorf("engagement name is required; run 'decepticon engagements' to list")
+			return fmt.Errorf("engagement name is required; run 'hirbaa engagements' to list")
 		}
 		if _, err := resolveEngagementOrList(slug); err != nil {
 			return err
@@ -73,8 +73,8 @@ var engagementsCmd = &cobra.Command{
 	Short: "List existing engagement workspaces",
 	Long: `List engagement workspaces under the Decepticon home, with their
 Red-approval state (whether an approved scope is present). Run
-'decepticon attach <name>' to open one in the interactive CLI.`,
-	Example: "  decepticon engagements\n  decepticon attach my-engagement",
+'hirbaa attach <name>' to open one in the interactive CLI.`,
+	Example: "  hirbaa engagements\n  hirbaa attach my-engagement",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
 		entries, err := engagement.ScanEngagements(config.DecepticonHome())
@@ -82,7 +82,7 @@ Red-approval state (whether an approved scope is present). Run
 			return fmt.Errorf("scan engagements: %w", err)
 		}
 		if len(entries) == 0 {
-			ui.DimText("No engagements yet — run 'decepticon start' to create one.")
+			ui.DimText("No engagements yet — run 'hirbaa start' to create one.")
 			return nil
 		}
 		for _, entry := range entries {

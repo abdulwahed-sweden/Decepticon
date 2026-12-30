@@ -44,8 +44,8 @@ Safe to re-run: with --reset it reconfigures even when .env already
 exists; without it the wizard is skipped when .env already holds a
 usable provider that can serve the selected model profile, and runs
 when it does not (placeholders only, or a profile with an empty tier).`,
-	Example: `  decepticon onboard           Run the setup wizard for a new install
-  decepticon onboard --reset   Reconfigure an existing installation`,
+	Example: `  hirbaa onboard           Run the setup wizard for a new install
+  hirbaa onboard --reset   Reconfigure an existing installation`,
 	RunE: runOnboard,
 }
 
@@ -251,7 +251,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 					ui.Println()
 				} else {
 					ui.Info(".env already configured at " + config.EnvPath())
-					ui.DimText("Run 'decepticon onboard --reset' to reconfigure")
+					ui.DimText("Run 'hirbaa onboard --reset' to reconfigure")
 					return nil
 				}
 			} else {
@@ -946,7 +946,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 	// Completion loop: run the form, then gate the answers
 	// (onboard_gate.go). Problems return the user to the form with
 	// answers retained; Ctrl+C cancels without writing .env.
-	// The wizard is interactive-only (huh form; `decepticon start`
+	// The wizard is interactive-only (huh form; `hirbaa start`
 	// invokes it on first launch, CI/desktop paths write .env
 	// directly), so there is no non-interactive opt-in flag: a
 	// non-TTY run fails at form.Run instead of looping.
@@ -1231,7 +1231,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 	// already guarantees this, but .env must never be written
 	// without a usable method that can serve the selected profile.
 	if !config.HasUsableProvider(values, "") {
-		return fmt.Errorf("refusing to write .env: no usable model provider configured; run 'decepticon onboard' and complete at least one method")
+		return fmt.Errorf("refusing to write .env: no usable model provider configured; run 'hirbaa onboard' and complete at least one method")
 	}
 	if problem := config.ProfileCoverageProblem(values, ""); problem != "" {
 		return fmt.Errorf("refusing to write .env: %s", problem)
@@ -1261,7 +1261,7 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 	// — re-running onboard re-templates the unit so a launcher
 	// upgrade picks up the new ExecStart path. On hosts without
 	// systemd-user / launchd this is a no-op announcement, and the
-	// launcher's spawn fallback takes over at `decepticon start`.
+	// launcher's spawn fallback takes over at `hirbaa start`.
 	ui.Println()
 	if err := infracontrol.EnsureInstalled(); err != nil {
 		// Non-fatal: onboarding can complete without managed-service
@@ -1272,11 +1272,11 @@ func runOnboard(cmd *cobra.Command, args []string) error {
 
 	// One-time GitHub star ask — the natural post-onboarding moment.
 	// Suppressed on subsequent runs by the ack file at
-	// $DECEPTICON_HOME/.starred, so a re-run of `decepticon onboard
+	// $DECEPTICON_HOME/.starred, so a re-run of `hirbaa onboard
 	// --reset` does not re-prompt.
 	starprompt.PromptIfNotStarred()
 
-	ui.DimText("  Run 'decepticon' to start the platform")
+	ui.DimText("  Run 'hirbaa' to start the platform")
 	return nil
 }
 
@@ -1460,6 +1460,6 @@ func ollamaUnusableError(probe ollamaProbeResult, baseURL string) error {
 			"  OLLAMA_HOST=0.0.0.0:11434 ollama serve\n"+
 			"  ollama pull qwen3-coder:30b\n"+
 			"  ollama show qwen3-coder:30b   # capabilities should list 'tools'\n"+
-			"  decepticon onboard --reset",
+			"  hirbaa onboard --reset",
 		baseURL)
 }

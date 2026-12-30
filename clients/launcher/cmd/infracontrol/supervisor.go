@@ -16,7 +16,7 @@ import (
 
 // composeOverlayBody is the docker-compose overlay that bind-mounts
 // the opscontrol UDS into the langgraph container. It is
-// LAUNCHER-OWNED: written by EnsureRunning on every `decepticon start`,
+// LAUNCHER-OWNED: written by EnsureRunning on every `hirbaa start`,
 // never shipped via the release manifest, never hand-edited. Keeping
 // it embedded in the launcher binary collapses the previous
 // "release.yml manifest must list every config file" failure mode
@@ -31,7 +31,7 @@ import (
 // forwarder gets a chance to start, so container creation fails with
 // "bind source path does not exist" on a cold boot (#972, #971).
 const composeOverlayBody = `# docker-compose.opscontrol.yml — LAUNCHER-MANAGED runtime overlay (ADR-0006).
-# Do NOT hand-edit. The launcher rewrites this file on every ` + "`decepticon start`" + `
+# Do NOT hand-edit. The launcher rewrites this file on every ` + "`hirbaa start`" + `
 # (cmd/infracontrol/supervisor.go:writeComposeOverlay) so any manual edits are
 # erased on the next boot.
 #
@@ -59,7 +59,7 @@ func writeComposeOverlay() error {
 	return os.WriteFile(target, []byte(composeOverlayBody), 0o644)
 }
 
-// EnsureRunning is the launcher-side entry point: `decepticon start`
+// EnsureRunning is the launcher-side entry point: `hirbaa start`
 // calls it before `compose up`. It returns the host socket path so
 // the caller can export it to docker compose (used by
 // docker-compose.opscontrol.yml).
@@ -75,7 +75,7 @@ func writeComposeOverlay() error {
 //     warming up).
 //
 //  2. **Managed-service-but-inactive**: the unit is installed but
-//     stopped (e.g., operator ran `decepticon infracontrol stop` by
+//     stopped (e.g., operator ran `hirbaa infracontrol stop` by
 //     hand). EnsureRunning asks the manager to start it.
 //
 //  3. **Launcher-spawn fallback**: no service manager is available
@@ -90,7 +90,7 @@ func EnsureRunning() (socketPath string, err error) {
 		return "", err
 	}
 	// Write the docker-compose overlay BEFORE the daemon starts; the
-	// compose layer in `decepticon start` calls baseArgs immediately
+	// compose layer in `hirbaa start` calls baseArgs immediately
 	// after, and baseArgs only attaches `-f docker-compose.opscontrol.yml`
 	// when the file exists on disk. Embedded body + idempotent write
 	// = the overlay is always current with the launcher binary.
@@ -111,7 +111,7 @@ func EnsureRunning() (socketPath string, err error) {
 				return "", err
 			}
 			if !matches {
-				return "", fmt.Errorf("infracontrol: managed service run directory differs from DECEPTICON_OPSCONTROL_RUN_DIR; run `decepticon infracontrol install` to update the service")
+				return "", fmt.Errorf("infracontrol: managed service run directory differs from DECEPTICON_OPSCONTROL_RUN_DIR; run `hirbaa infracontrol install` to update the service")
 			}
 			active, err := mgr.Active()
 			if err != nil {
@@ -124,13 +124,13 @@ func EnsureRunning() (socketPath string, err error) {
 			}
 			if err := waitForSocket(socketPath, 5*time.Second); err != nil {
 				return "", fmt.Errorf("infracontrol: managed service did not bind socket: %w "+
-					"(check `decepticon infracontrol status`)", err)
+					"(check `hirbaa infracontrol status`)", err)
 			}
 			return socketPath, nil
 		}
 		// Service manager is available but no unit installed yet —
 		// fall through to launcher-spawn. The user can opt into
-		// managed-service mode later with `decepticon infracontrol
+		// managed-service mode later with `hirbaa infracontrol
 		// install`.
 	}
 
@@ -139,12 +139,12 @@ func EnsureRunning() (socketPath string, err error) {
 	return ensureRunningLauncherSpawn(socketPath)
 }
 
-// Stop is called by `decepticon stop` AFTER `compose down`. In
+// Stop is called by `hirbaa stop` AFTER `compose down`. In
 // managed-service mode the daemon is intentionally NOT killed — it
-// lives across launcher sessions so `decepticon start` does not pay
+// lives across launcher sessions so `hirbaa start` does not pay
 // the daemon-warmup cost every time. Operators who want the daemon
-// down call `decepticon infracontrol stop` explicitly or run
-// `decepticon infracontrol uninstall`.
+// down call `hirbaa infracontrol stop` explicitly or run
+// `hirbaa infracontrol uninstall`.
 //
 // In launcher-spawn fallback mode Stop sends SIGTERM and waits up to
 // 5s for the daemon to exit, then unlinks the socket.

@@ -19,8 +19,8 @@ var installCmd = &cobra.Command{
 including WSL2 with systemd=true) or a launchd LaunchAgent (macOS).
 
 After install the daemon survives reboots, restarts automatically on
-crash, and runs independently of the launcher — ` + "`decepticon start`" + ` /
-` + "`decepticon stop`" + ` only manage the compose stack, not the daemon.
+crash, and runs independently of the launcher — ` + "`hirbaa start`" + ` /
+` + "`hirbaa stop`" + ` only manage the compose stack, not the daemon.
 
 When the host does not have a recognized init system (Windows, WSL2
 without systemd, Linux without per-user systemd), this command exits
@@ -58,7 +58,7 @@ func EnsureInstalled() error {
 	// namespace if the path does not exist yet. Pre-create the home
 	// directory and its run/ subdirectory so the very first start
 	// after install succeeds. (Onboard normally creates these too;
-	// this is the standalone `decepticon infracontrol install` path.)
+	// this is the standalone `hirbaa infracontrol install` path.)
 	homePath := config.DecepticonHome()
 	if err := os.MkdirAll(homePath, 0o700); err != nil {
 		return fmt.Errorf("infracontrol: pre-create home: %w", err)

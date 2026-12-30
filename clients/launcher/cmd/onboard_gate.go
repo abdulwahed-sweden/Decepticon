@@ -167,7 +167,7 @@ func evaluateOnboardGate(in onboardGateInput) onboardGateResult {
 				continue
 			}
 			res.Warnings = append(res.Warnings, fmt.Sprintf(
-				"%s is selected but not usable yet (%s) — it stays enabled in .env; complete it later or re-run 'decepticon onboard --reset'.",
+				"%s is selected but not usable yet (%s) — it stays enabled in .env; complete it later or re-run 'hirbaa onboard --reset'.",
 				m, config.ProviderProblem(in.Env, in.HomeDir, m)))
 		}
 		if problem := config.ProfileCoverageProblem(in.Env, in.HomeDir); problem != "" {
