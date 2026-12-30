@@ -32,7 +32,6 @@ JOBS = (
     "security",
     "telemetry",
     "actionlint",
-    "desktop-qualification",
     "security-qualification",
     "work-store-qualification",
     "work-attach-qualification",
@@ -96,7 +95,6 @@ class CiAggregateTests(unittest.TestCase):
         expected: bool,
         *,
         rust_selected: str = "false",
-        desktop_selected: str = "false",
         security_selected: str = "false",
         windows_store_selected: str = "false",
         windows_attach_selected: str = "false",
@@ -108,7 +106,6 @@ class CiAggregateTests(unittest.TestCase):
                 **os.environ,
                 "RESULTS": payload,
                 "RUST_SELECTED": rust_selected,
-                "DESKTOP_SELECTED": desktop_selected,
                 "SECURITY_SELECTED": security_selected,
                 "WINDOWS_STORE_SELECTED": windows_store_selected,
                 "WINDOWS_ATTACH_SELECTED": windows_attach_selected,
@@ -210,7 +207,6 @@ class CiAggregateTests(unittest.TestCase):
 
     def test_selected_qualifications_cannot_skip_or_omit_selection(self) -> None:
         for job, argument in (
-            ("desktop-qualification", "desktop_selected"),
             ("security-qualification", "security_selected"),
             ("work-store-qualification", "windows_store_selected"),
             ("work-attach-qualification", "windows_attach_selected"),
@@ -233,7 +229,6 @@ class CiAggregateTests(unittest.TestCase):
         steps = workflow["jobs"]["changes"]["steps"]
         app = next(step for step in steps if step.get("id") == "app")
         qualifications = next(step for step in steps if step.get("id") == "qualifications")
-        desktop = yaml.safe_load(app["with"]["filters"])["desktop"]
         security = yaml.safe_load(qualifications["with"]["filters"])["security"]
         self.assertEqual(qualifications["with"]["predicate-quantifier"], "every")
 
@@ -242,39 +237,32 @@ class CiAggregateTests(unittest.TestCase):
             root_match = pattern == "**" or "/" in pattern or "/" not in path
             return root_match and fnmatch.fnmatchcase(path, pattern)
 
-        for path, expected_desktop, expected_security in (
-            ("docs/design/example.md", False, False),
-            ("README.md", False, False),
-            ("assets/logo.svg", False, False),
-            (".gitignore", False, False),
-            ("clients/desktop/src/app.tsx", True, True),
-            ("runtime/quantum-agent/src/work_service.rs", True, True),
-            ("scripts/desktop/package-windows.ps1", True, True),
-            ("package.json", True, True),
-            ("package-lock.json", True, True),
-            (".github/workflows/desktop-windows-package.yml", True, True),
-            (".github/workflows/security.yml", False, True),
-            (".github/workflows/ci.yml", True, True),
-            ("packages/decepticon/README.md", False, True),
-            ("telemetry-gateway/src/index.ts", False, True),
+        for path, expected_security in (
+            ("docs/design/example.md", False),
+            ("README.md", False),
+            ("assets/logo.svg", False),
+            (".gitignore", False),
+            ("runtime/quantum-agent/src/work_service.rs", True),
+            ("package.json", True),
+            ("package-lock.json", True),
+            (".github/workflows/security.yml", True),
+            (".github/workflows/ci.yml", True),
+            ("packages/decepticon/README.md", True),
+            ("telemetry-gateway/src/index.ts", True),
         ):
             with self.subTest(path=path):
-                selected_desktop = any(match(path, pattern) for pattern in desktop)
                 selected_security = all(
                     not match(path, pattern[1:])
                     if pattern.startswith("!")
                     else match(path, pattern)
                     for pattern in security
                 )
-                self.assertEqual(selected_desktop, expected_desktop)
                 self.assertEqual(selected_security, expected_security)
                 results = {job: {"result": "success"} for job in JOBS}
-                results["desktop-qualification"] = {"result": "skipped"}
                 results["security-qualification"] = {"result": "skipped"}
                 self.assert_outcome(
                     json.dumps(results),
-                    not selected_desktop and not selected_security,
-                    desktop_selected=str(selected_desktop).lower(),
+                    not selected_security,
                     security_selected=str(selected_security).lower(),
                 )
 
@@ -321,7 +309,6 @@ class CiAggregateTests(unittest.TestCase):
     def test_reusable_qualifications_preserve_exact_revision_and_manual_runs(self) -> None:
         workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         for job, filename in (
-            ("desktop-qualification", "desktop-windows-package.yml"),
             ("security-qualification", "security.yml"),
             ("work-store-qualification", "work-store-windows.yml"),
             ("work-attach-qualification", "work-attach-windows.yml"),
@@ -336,16 +323,6 @@ class CiAggregateTests(unittest.TestCase):
             self.assertIn("workflow_dispatch", called["on"])
             self.assertNotIn("pull_request", called["on"])
             self.assertNotIn("push", called["on"])
-        desktop = workflow["jobs"]["desktop-qualification"]
-        self.assertEqual(desktop["with"]["target_sha"], "${{ github.sha }}")
-        called = yaml.load(
-            (ROOT / ".github/workflows/desktop-windows-package.yml").read_text(),
-            Loader=yaml.BaseLoader,
-        )
-        for trigger in ("workflow_call", "workflow_dispatch"):
-            self.assertEqual(called["on"][trigger]["inputs"]["target_sha"]["required"], "true")
-        for job in called["jobs"].values():
-            self.assertEqual(job["env"]["TARGET_SHA"], "${{ inputs.target_sha }}")
 
     def test_missing_or_invalid_results_are_refused(self) -> None:
         for payload in (
