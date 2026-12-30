@@ -14,6 +14,8 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed renaming the launcher binary and release assets to `hirbaa` and pointing the updater at this repository's releases, so the launcher no longer offers the upstream binary ([PR #16](https://github.com/abdulwahed-sweden/Hirbaa/pull/16)).
+
 - Merged aligning stale telemetry tests with the disabled-telemetry behavior, restoring formatting and pointing issue templates and environment guidance at this edition ([PR #10](https://github.com/abdulwahed-sweden/Decepticon/pull/10)).
 
 - Merged repository-scoped changelog synchronization so downstream PR numbers cannot change inherited upstream history ([PR #8](https://github.com/abdulwahed-sweden/Decepticon/pull/8)).
